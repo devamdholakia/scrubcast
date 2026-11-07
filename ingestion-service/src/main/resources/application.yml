@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: ingestion-service
+
+server:
+  port: ${INGESTION_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
