@@ -1,0 +1,81 @@
+# Data sources
+
+What was checked against the live source, when, and what it means for the code. Re-verify when a source starts failing.
+
+## Launch Library 2 (The Space Devs)
+
+Verified 2026-12-06 with real requests.
+
+| Item | Finding |
+|---|---|
+| Base URL | `https://ll.thespacedevs.com/2.3.0/` (current version is 2.3.0) |
+| Dev URL | `https://lldev.thespacedevs.com/2.3.0/`. Its data is stale (a launch from Dec 4 still showed "Go" with a Nov 25 `last_updated`), so use it for schema checks only, never for archiving |
+| Rate limit | 15 requests per 3600 s per IP on both prod and dev, from `GET /2.3.0/api-throttle/`: `{"your_request_limit":15,"limit_frequency_secs":3600,...}` |
+| Auth | None for the free tier. A paid key raises the limit |
+| Florida filter | `location__ids=12,27`. Location 12 is "Cape Canaveral SFS, FL, USA", 27 is "Kennedy Space Center, FL, USA" (from `GET /locations/?limit=100`) |
+| Time filter | `net__lte=<ISO time>` works (tested on dev) |
+| Ordering | `ordering=net` works |
+| Caching headers | None. Responses have no `ETag` or `Last-Modified`, so conditional requests are not possible. `HEAD` returns 405 |
+| Payload size | `mode=detailed` is about 38 KB per launch (25 launches came to 951 KB). `mode=normal` is much smaller |
+| Response shape | `{count, next, previous, results: [...]}` |
+
+### Upcoming endpoint behavior
+
+- `GET /launches/upcoming/` keeps a launch in the list for a while after liftoff. On 2026-12-06 06:38 UTC, NROL-132 (NET 2026-12-05 21:00 UTC) was still listed with status `Success`. So the poller sees final statuses without a second call
+- On 2026-12-06 there were 203 upcoming Florida launches, most of them placeholders. The first Florida NET was 2026-12-31 (month precision, status TBD)
+
+### Fields we use (2.3.0)
+
+| Field | Meaning |
+|---|---|
+| `id` | UUID, stable launch id |
+| `name` | `"<rocket> \| <mission>"` |
+| `net` | No Earlier Than time, UTC ISO 8601 |
+| `net_precision.abbrev` | `MIN`, `HR`, `DAY`, `M` (month), `Q1`..`Q4`, `Y` and others. Only `MIN` and `HR` are useful for scrub detection |
+| `window_start`, `window_end` | Launch window, UTC |
+| `status.abbrev` | `Go`, `TBD`, `TBC`, `Hold`, `In Flight`, `Success`, `Failure`, `Partial Failure` |
+| `failreason` | Free text, usually empty |
+| `probability` | Percent chance of good weather, often null. Can be filled from the 45th WS forecast |
+| `weather_concerns` | Free text, often null |
+| `last_updated` | Last edit time of the record |
+| `updates[]` | Detailed mode only. `{id, comment, info_url, created_by, created_on}`. Free-text notes from LL2 editors (sample: "Targeting 4th of December."). The likely best source of scrub causes, to be confirmed once a real scrub is captured |
+| `launch_service_provider.name` | Provider |
+| `rocket.configuration.name`, `.families[].name` | Rocket and family |
+| `pad.id`, `pad.name`, `pad.location.id` | Pad and location |
+| `mission.type`, `mission.orbit.abbrev` | Mission type and orbit |
+
+**Not present in 2.3.0:** `holdreason`. The plan's `hold_reason` column is dropped. Scrub causes come from `updates[].comment` and `failreason`.
+
+### What this means for LaunchPoller
+
+- One request per poll covers every Florida launch: `/launches/upcoming/?location__ids=12,27&net__lte=<now+30d>&mode=detailed&ordering=net&limit=50`. Launches more than 30 days out can't scrub soon and are mostly placeholders
+- The plan's 1 minute cadence inside T-2h needs 60 requests per hour, four times the free limit. Cadence used: 60 min normally, 10 min inside T-24h, 5 min inside T-2h (12 per hour at most), leaving headroom for retries
+- Phase 2 backfill shares the same 15 per hour budget unless a paid key is added
+
+Sample payload (trimmed to 2 launches, from dev): `ingestion-service/src/test/resources/ll2/upcoming-detailed.json`.
+
+## 45th Weather Squadron launch forecasts
+
+Checked 2026-12-06. **Blocked for automated clients.**
+
+- `GET https://45thweathersquadron.nebula.spaceforce.mil/` returns `HTTP 202` with an empty body and `x-amzn-waf-action: challenge`. The site is behind AWS WAF with a JavaScript challenge, which plain HTTP clients can't pass
+- Getting through would mean evading bot protection on a government site, so ForecastPdfFetcher is on hold until a sanctioned path is found (see open questions below)
+
+Open questions:
+1. Is there an official feed, mailing list or public archive of the forecast PDFs?
+2. LL2 `probability` and `weather_concerns` sometimes carry the official forecast numbers. They are archived in every snapshot already, as a partial fallback
+
+## Open-Meteo
+
+Verified 2026-12-06 with a real request.
+
+| Item | Finding |
+|---|---|
+| Forecast URL | `https://api.open-meteo.com/v1/forecast` |
+| Auth | None |
+| Cape point | `latitude=28.5&longitude=-80.6` resolves to 28.505, -80.590 |
+| Hourly fields | `temperature_2m`, `cloud_cover`, `precipitation_probability`, `cape`, `wind_speed_10m`, `wind_gusts_10m` all returned |
+| Units | `wind_speed_unit=mph`, `temperature_unit=fahrenheit`, `timezone=UTC` work |
+| Shape | `{hourly_units: {...}, hourly: {time: [...], <field>: [...]}}`, times like `2026-12-06T00:00` in UTC |
+
+Historical forecast API for backtesting is checked in Phase 2.
