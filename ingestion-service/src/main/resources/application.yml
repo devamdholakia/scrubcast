@@ -1,12 +1,76 @@
 spring:
   application:
     name: ingestion-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:scrubcast}
+    username: ${POSTGRES_USER:scrubcast}
+    password: ${POSTGRES_PASSWORD:scrubcast}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  task:
+    scheduling:
+      # Pollers and the queue consumer each get a thread
+      pool:
+        size: 4
 
 server:
   port: ${INGESTION_PORT:8081}
+
+logging:
+  structured:
+    format:
+      # Set LOG_FORMAT=ecs in prod for JSON logs
+      console: ${LOG_FORMAT:}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ingestion-service
+
+scrubcast:
+  scheduling:
+    enabled: ${SCHEDULING_ENABLED:true}
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    # Empty on AWS, LocalStack URL for local dev
+    endpoint: ${AWS_ENDPOINT_URL:}
+  queues:
+    launch-updates: ${QUEUE_LAUNCH_UPDATES:launch-updates}
+    monitored: launch-updates,launch-updates-dlq,forecast-pdfs,forecast-pdfs-dlq,weather-obs,weather-obs-dlq
+  ll2:
+    base-url: ${LL2_BASE_URL:https://ll.thespacedevs.com/2.3.0}
+    location-ids: "12,27"
+    horizon-days: 30
+    user-agent: ${LL2_USER_AGENT:scrubcast-ingestion}
+
+resilience4j:
+  retry:
+    instances:
+      ll2:
+        max-attempts: 2
+        wait-duration: 20s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+  circuitbreaker:
+    instances:
+      ll2:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        # Long enough for the LL2 hourly budget to refill
+        wait-duration-in-open-state: 20m
+        permitted-number-of-calls-in-half-open-state: 1
+  ratelimiter:
+    instances:
+      ll2:
+        # 12 per hour, under LL2's 15 per hour free limit
+        limit-for-period: 3
+        limit-refresh-period: 15m
+        timeout-duration: 0
