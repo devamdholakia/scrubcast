@@ -1,0 +1,118 @@
+# Scrubcast: working notes for Claude Code
+
+Read this first, then PLAN.md (the full plan) and docs/SOURCES.md (verified source facts).
+Last updated 2026-12-06.
+
+## Rules (from the owner, apply to every phase)
+
+- One phase at a time. At the end of each phase: run all tests, summarize what was built, wait for review
+- Verify every external source against live docs or a real sample before writing integration code. Record findings in docs/SOURCES.md
+- Commit after each completed task with a clear message
+- Testcontainers for Java integration tests, pytest for Python
+- Never invent or estimate results. Every number in docs/RESULTS.md, the README or anything resume-facing comes from a real run and says how it was measured. If the model loses to the official forecast, say so
+- Keep a running "Resume metrics" section in docs/RESULTS.md: launches tracked, forecast PDFs archived, ingestion uptime, parse success rate, Brier score vs official PoV, ungrounded number rate before/after the grounding check, eval tool-selection accuracy, alert latency
+- Code style: clean, small classes, short human-sounding comments with no trailing periods
+- No em dashes anywhere: code, comments, docs, README, commits
+- Keep it simple. No frameworks or services beyond PLAN.md
+- Before creating any paid AWS resource: show the resources and estimated monthly cost, wait for OK
+
+## Timeline
+
+- Phase 1 deployed and archiving 24/7 by Dec 12
+- Phase 2 by Dec 19, Phase 3 by Dec 26, Phase 4 by Jan 2
+- Phases 5 to 7 during January
+
+## Where things stand
+
+**Done**
+- Phase 0 scaffolding
+- PLAN.md updated with the owner's cuts and additions (commit 0b1925b)
+- docs/SOURCES.md: LL2, 45th WS and Open-Meteo checked against live sources (e935671)
+- LaunchPoller end to end (d857051): LL2 -> SQS launch-updates -> consumer -> Postgres
+  - adaptive cadence 60 / 10 / 5 min (PollCadence), poll times in Redis (Ll2PollState)
+  - Resilience4j retry, circuit breaker, rate limiter (3 per 15 min) on Ll2Client
+  - ShedLock (JDBC, `shedlock` table) on the poller
+  - snapshot written only when the content hash changes (LaunchParser, LaunchIngester)
+  - bad messages go to launch-updates-dlq via the redrive policy
+  - Micrometer metrics at /actuator/prometheus: poll duration, last success, expected interval, queue depth (all queues and DLQs), snapshots created, consumer failures
+  - 21 tests pass (unit + Testcontainers with Postgres, Redis, LocalStack)
+  - Live smoke test 2026-12-06: one real LL2 request stored 3 Florida launches, ShedLock row written, all metrics exposed
+
+**Not done in Phase 1 (in order)**
+1. Terraform in infra/terraform (one EC2 or Lightsail box running docker-compose, S3 bucket, SQS queues + DLQs, IAM role, nightly pg_dump to S3). Show resources and monthly cost from current AWS pricing, wait for OK, then apply
+2. Prometheus + Grafana in docker-compose with a provisioned dashboard (uptime, poll latency, queue depth, DLQ count, parse success rate)
+3. Forecast PDF import command: reads ~/Downloads/*Forecast*.pdf (and "Weather Briefing"), archives new ones to S3 by sha256 (skip already archived), records source = manual, enqueues on forecast-pdfs
+4. Deploy and confirm snapshots land on the server
+5. Phase 1b: ScrubDetector, ForecastPdfParser (PDFBox, tests on 5+ real PDFs the owner downloads), WeatherPoller (Open-Meteo), Discord alert on parse or source failure, Resume metrics section in docs/RESULTS.md
+
+## Decisions and findings to remember
+
+- **LL2:** v2.3.0, 15 requests/hour free on prod and on lldev. lldev data is stale, schema checks only. Florida = location__ids 12 (CCSFS) and 27 (KSC). No ETag or Last-Modified, so no conditional requests. Detailed mode is about 38 KB per launch, so the poller asks only for launches with NET within 30 days. Every manual curl spends from the same 15/hour budget the poller uses
+- **No `holdreason` in LL2 2.3.0.** Scrub causes must come from `updates[].comment` and `failreason`. The plan's hold_reason column was dropped
+- **1 min polling inside T-2h is impossible** on the free tier. 5 min is the fastest
+- **45th WS site blocks automated clients** with an AWS WAF JavaScript challenge (HTTP 202, `x-amzn-waf-action: challenge`). Decision: do not bypass it (no spoofed user agents, no headless challenge solving, no indirect fetching). Claude Code's permission check also denied probing it and querying the Internet Archive for it
+- **How forecasts get in instead:** the owner downloads PDFs in their own browser (prompt below), then the import command archives them. PDF URLs look like `/assets/LaunchForecasts/Falcon%209%20CRS-33%20L-1%20Forecast%20-%2024%20Aug%20Launch.pdf`. Forecasts start about 5 days before a launch
+- **Backup forecast signal:** LL2 `probability` and `weather_concerns` are stored in every snapshot already
+- **scripts/fetch_45ws_forecasts.py:** plain-requests fetcher that stops on the WAF challenge. Tested 2026-12-06: blocked, nothing downloaded. Only useful if 45 WS allowlists us or gives a feed. Not committed yet, owner to decide keep or delete
+- **Next Florida launch** as of 2026-12-06: around Dec 31 (placeholder NETs). Nothing to download until then
+
+## Owner to-dos
+
+- Reopen VS Code at C:\Users\devd4\Documents\scrubcast and delete C:\Users\devd4\OneDrive\Documents\scrubcast (OneDrive was locking Gradle build folders)
+- Keep or delete scripts/fetch_45ws_forecasts.py
+- When a Florida launch is within 5 days, run the browser prompt below (daily, plus launch eve)
+- Optional: email 45 WS (draft below)
+- Approve the Terraform cost estimate when it is ready
+
+### Prompt for Claude in the browser (forecast downloads)
+
+```
+Go to https://45thweathersquadron.nebula.spaceforce.mil/pages/launchForecastSupport.html
+
+This page lists the current 45th Weather Squadron launch forecasts for Florida launches.
+Each one is a PDF with a name like "Falcon 9 CRS-33 L-1 Forecast - 24 Aug Launch.pdf".
+
+Please:
+1. Find every launch forecast PDF linked on the page (L-1, L-2, L-3 and so on, plus any
+   updated or "weather briefing" versions).
+2. Download each one. Keep the original filename, don't rename anything.
+3. Skip any file that's already in my Downloads folder with the same name.
+4. Open nothing else and don't click links that leave the 45th Weather Squadron site.
+5. When you're done, list the PDFs you downloaded and any you skipped, with the launch
+   name and forecast type (L-1, L-2...) for each.
+
+If the page layout looks different from what I described, or you can't find any forecast
+PDFs, stop and tell me what you see instead of guessing.
+```
+
+### Optional email to 45 WS
+
+Address from their Launch Forecast Support page (confirm it on the page first): 45WS.WXR.AirfieldRangeWxOps@us.af.mil
+
+```
+Subject: Automated access to public launch forecast PDFs
+
+Hi,
+
+I'm a student building a non-commercial research project that compares launch weather
+forecasts with actual scrub outcomes at the Cape. I'd like to archive the public L-1/L-2
+launch forecast PDFs from your website as they're posted.
+
+Your site's bot protection blocks automated downloads. Is there a sanctioned way to get
+these? For example, an RSS feed, a mailing list, a list of PDF links, or permission for a
+low-rate fetcher (a few requests per hour, clearly identified). If not, is there an archive
+of past forecasts I could request?
+
+Thanks,
+[Your name]
+```
+
+## Environment notes
+
+- Repo lives at C:\Users\devd4\Documents\scrubcast. Never put it back under OneDrive: Gradle fails with "Unable to delete directory" there
+- Start Docker Desktop before tests or docker compose (Testcontainers needs it)
+- Local stack: `docker compose --env-file .env -f infra/docker-compose.yml up -d --wait`
+- Run the service locally: in ingestion-service, `set -a && . ../.env && set +a && ./gradlew bootRun` (Git Bash). This makes real LL2 requests
+- Tests: `./gradlew test` in each Java service, `.venv/Scripts/python -m pytest` in model-service (venv recreated after the move)
+- System Python has no requests or bs4. Use a venv
+- .gitignore has an uncommitted `bin/` line from the owner (VS Code Java output). Leave it for them
