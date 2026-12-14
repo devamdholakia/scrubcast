@@ -151,12 +151,12 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 **1a. Archive and deploy (first, before polishing anything)**
 
-- [ ] `docs/SOURCES.md`: verified endpoints, sample payloads, rate limits and field meanings for LL2 and the 45th WS site
-- [ ] Flyway migrations for `launch`, `launch_snapshot`, `weather_forecast` and `shedlock`
-- [ ] **LaunchPoller**: fetches upcoming Florida launches. Adaptive schedule: every 60 min normally, faster inside T-24h and T-2h, capped by the verified rate limit (the free tier can't support 1 min polls, so pick the fastest cadence that fits). Redis response cache, conditional requests if supported. Resilience4j retry, circuit breaker and rate limiter. ShedLock on the schedule
-- [ ] Every poll writes a `launch_snapshot` only if something changed (hash the relevant fields)
-- [ ] **ForecastPdfFetcher**: finds new 45th WS forecast PDFs, stores the raw PDF in S3, records it, enqueues for parsing. Never re-download a PDF already archived. Resilience4j and ShedLock as above
-- [ ] Micrometer metrics on both pollers, Prometheus + Grafana in docker-compose
+- [x] `docs/SOURCES.md`: verified endpoints, sample payloads, rate limits and field meanings for LL2 and the 45th WS site
+- [ ] Flyway migrations for `launch`, `launch_snapshot`, `weather_forecast` and `shedlock` (done: launch, launch_snapshot, shedlock. Left: weather_forecast, comes with the PDF import)
+- [x] **LaunchPoller**: fetches upcoming Florida launches. Adaptive schedule: 60 / 10 / 5 min (5 min is the fastest the free tier allows). Redis response cache (LL2 has no ETag, so no conditional requests). Resilience4j retry, circuit breaker and rate limiter. ShedLock on the schedule
+- [x] Every poll writes a `launch_snapshot` only if something changed (hash the relevant fields)
+- [ ] **Forecast PDF import** (replaces the automatic ForecastPdfFetcher: the 45th WS site blocks bots with a WAF challenge, see docs/SOURCES.md): reads forecast PDFs the owner downloads by hand, stores each raw PDF in S3 by sha256, records it with source = manual, enqueues on forecast-pdfs. Never re-archives a PDF already stored
+- [ ] Micrometer metrics on both pollers, Prometheus + Grafana in docker-compose (done: LaunchPoller metrics at /actuator/prometheus. Left: Prometheus + Grafana containers and dashboard)
 - [ ] `infra/terraform`: instance, S3 bucket, SQS queues + DLQs, IAM role, security group, nightly backup. Cost estimate shown and approved before apply
 - [ ] Deploy with docker-compose on the instance. Confirm snapshots and PDFs are landing
 

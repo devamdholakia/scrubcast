@@ -54,7 +54,8 @@ Last updated 2026-12-06.
 - **How forecasts get in instead:** the owner downloads PDFs in their own browser (prompt below), then the import command archives them. PDF URLs look like `/assets/LaunchForecasts/Falcon%209%20CRS-33%20L-1%20Forecast%20-%2024%20Aug%20Launch.pdf`. Forecasts start about 5 days before a launch
 - **Backup forecast signal:** LL2 `probability` and `weather_concerns` are stored in every snapshot already
 - **scripts/fetch_45ws_forecasts.py:** plain-requests fetcher that stops on the WAF challenge. Tested 2026-12-06: blocked, nothing downloaded. Only useful if 45 WS allowlists us or gives a feed. Not committed yet, owner to decide keep or delete
-- **Next Florida launch** as of 2026-12-06: around Dec 31 (placeholder NETs). Nothing to download until then
+- **Next Florida launch** as of 2026-12-14: Falcon 9 Amazon Leo (LF-04), NET 2026-12-19 08:53 UTC, status Go. Forecast PDFs should appear from about Dec 14. Then Globalstar and USSF-31 around Dec 31 (placeholder NETs)
+- **Timeline slip:** Phase 1 deploy target was Dec 12 and was missed. As of Dec 14 Terraform, Grafana, the PDF import and deploy are still open
 
 ## Owner to-dos
 
