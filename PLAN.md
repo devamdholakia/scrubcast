@@ -153,7 +153,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 - [x] `docs/SOURCES.md`: verified endpoints, sample payloads, rate limits and field meanings for LL2 and the 45th WS site
 - [ ] Flyway migrations for `launch`, `launch_snapshot`, `weather_forecast` and `shedlock` (done: launch, launch_snapshot, shedlock. Left: weather_forecast, comes with the PDF import)
-- [x] **LaunchPoller**: fetches upcoming Florida launches. Adaptive schedule: 60 / 10 / 5 min (5 min is the fastest the free tier allows). Redis response cache (LL2 has no ETag, so no conditional requests). Resilience4j retry, circuit breaker and rate limiter. ShedLock on the schedule
+- [x] **LaunchPoller**: fetches upcoming launches at all 11 US sites (Florida only until 2026-12-16). Adaptive schedule: 60 / 10 / 5 min (5 min is the fastest the free tier allows). Redis response cache (LL2 has no ETag, so no conditional requests). Resilience4j retry, circuit breaker and rate limiter. ShedLock on the schedule
 - [x] Every poll writes a `launch_snapshot` only if something changed (hash the relevant fields)
 - [ ] **Forecast PDF import** (replaces the automatic ForecastPdfFetcher: the 45th WS site blocks bots with a WAF challenge, see docs/SOURCES.md): reads forecast PDFs the owner downloads by hand, stores each raw PDF in S3 by sha256, records it with source = manual, enqueues on forecast-pdfs. Never re-archives a PDF already stored
 - [ ] Micrometer metrics on both pollers, Prometheus + Grafana in docker-compose (done: LaunchPoller metrics at /actuator/prometheus. Left: Prometheus + Grafana containers and dashboard)
@@ -175,7 +175,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 2: Historical backfill and dataset (by Dec 19)
 
-- [ ] Backfill past Florida launches from Launch Library 2 (paginate slowly under the rate limit, resumable job)
+- [ ] Backfill past launches from Launch Library 2 for all US sites, Florida first (paginate slowly under the rate limit, resumable job)
 - [ ] Investigate how to detect past scrubs: LL2 fields (status history, updates, NET changes), plus a manually curated CSV for recent seasons if needed. Write findings in `docs/SOURCES.md` before building
 - [ ] Try to backfill older 45th WS PDFs if their URLs follow a predictable pattern. Record coverage (how many launches have a forecast)
 - [ ] Backfill historical weather for each launch window from Open-Meteo
@@ -183,7 +183,9 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 - [ ] `docs/DATA_MODEL.md` updated with dataset definition and known gaps
 - [ ] **Fallback check**: if the data report shows too few labeled weather scrubs for a meaningful model, stop and propose an alternate target (any delay, or whether the official PoV rises before launch). Do not change the target without approval
 
-**Done when:** there's a clean dataset with a row count, scrub rate and forecast coverage printed in a short data report.
+- [ ] US-wide launch report: launches, scrubs and delays per site and per rocket, from the archive and backfill (all sites, not only Florida)
+
+**Done when:** there's a clean Florida dataset with a row count, scrub rate and forecast coverage printed in a short data report, plus the US-wide report.
 
 ## Phase 3: Model service (by Dec 26)
 
@@ -249,6 +251,13 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 - [ ] `docs/RESULTS.md`: dataset size, Brier score vs official forecast, calibration plot, eval numbers, ingestion uptime, alert latency
 - [ ] README: pitch, architecture, results table, how to run, MCP setup
 - [ ] Fill in resume bullet numbers from real results only
+
+## Phase 8 (stretch, after Phase 7): expand the model to all US sites
+
+- [ ] Only once the Florida model is done and written up
+- [ ] Per-site weather features (Open-Meteo at each site) and a site feature or one model per site
+- [ ] Outside Florida there is no 45th WS PoV, so compare against a per-site historical base rate. Check first whether any other site publishes official launch forecasts
+- [ ] Report Florida and non-Florida results separately in `docs/RESULTS.md`
 
 ## Resume metrics
 

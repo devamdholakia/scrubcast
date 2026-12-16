@@ -11,7 +11,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-// Fetches upcoming Florida launches from Launch Library 2, one request per call
+// Fetches upcoming launches at the tracked sites from Launch Library 2, one request per call
 @Component
 public class Ll2Client {
 
@@ -34,7 +34,7 @@ public class Ll2Client {
     @Retry(name = "ll2")
     @CircuitBreaker(name = "ll2")
     @RateLimiter(name = "ll2")
-    public String fetchUpcomingFlorida(Instant now) {
+    public String fetchUpcoming(Instant now) {
         var horizon = now.plus(props.horizonDays(), ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
         return rest.get()
                 .uri(uri -> uri.path("/launches/upcoming/")

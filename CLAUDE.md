@@ -56,6 +56,9 @@ Last updated 2026-12-06.
 - **scripts/fetch_45ws_forecasts.py:** plain-requests fetcher that stops on the WAF challenge. Tested 2026-12-06: blocked, nothing downloaded. Only useful if 45 WS allowlists us or gives a feed. Not committed yet, owner to decide keep or delete
 - **Next Florida launch** as of 2026-12-14: Falcon 9 Amazon Leo (LF-04), NET 2026-12-19 08:53 UTC, status Go. Forecast PDFs should appear from about Dec 14. Then Globalstar and USSF-31 around Dec 31 (placeholder NETs)
 - **Timeline slip:** Phase 1 deploy target was Dec 12 and was missed. As of Dec 14 Terraform, Grafana, the PDF import and deploy are still open
+- **AWS runs one window only, Dec 17 to Dec 31 2026 (owner decision 2026-12-16, to save money, about $8):** apply on Dec 17 when the owner says go. Around Dec 29 check the Dec 31 NETs (Globalstar, USSF-31): if they are firm, offer to extend a day or two, otherwise shut down on Dec 31: final pg_dump, download it, restore into local Postgres, empty the bucket, terraform destroy. No January redeploy planned, so the Phase 6 full-flow demo runs locally. Report uptime for the window honestly
+- **Scope (owner decision 2026-12-16):** collect every US site (LL2_LOCATION_IDS default is all 11 US locations), write a US-wide launch and scrub report, but train and evaluate the model on Florida only (12 and 27) against the 45th WS PoV. Expanding the model to all US sites is a later stretch phase, only after the Florida model is done
+- **Training data comes from the Phase 2 LL2 backfill**, not from the live window. The live window proves the deployed pipeline
 
 ## Owner to-dos
 

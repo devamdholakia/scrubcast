@@ -45,7 +45,8 @@ scrubcast:
     monitored: launch-updates,launch-updates-dlq,forecast-pdfs,forecast-pdfs-dlq,weather-obs,weather-obs-dlq
   ll2:
     base-url: ${LL2_BASE_URL:https://ll.thespacedevs.com/2.3.0}
-    location-ids: "12,27"
+    # All 11 US sites (ids in docs/SOURCES.md). The model uses only Florida: 12 and 27
+    location-ids: ${LL2_LOCATION_IDS:12,27,11,21,143,29,25,155,31,1,162}
     horizon-days: 30
     user-agent: ${LL2_USER_AGENT:scrubcast-ingestion}
 

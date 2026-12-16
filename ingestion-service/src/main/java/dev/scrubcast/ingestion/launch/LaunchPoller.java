@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-// Polls LL2 on an adaptive cadence and puts each Florida launch on the launch-updates queue
+// Polls LL2 on an adaptive cadence and puts each tracked launch on the launch-updates queue
 @Component
 public class LaunchPoller {
 
@@ -67,11 +67,11 @@ public class LaunchPoller {
     private void poll(Instant now) {
         var sample = metrics.startPoll();
         try {
-            var body = client.fetchUpcomingFlorida(now);
+            var body = client.fetchUpcoming(now);
             var published = publish(body, now);
             state.recordSuccess(now, body);
             metrics.pollSucceeded(SOURCE, sample, now);
-            log.info("LL2 poll ok, {} Florida launches queued", published);
+            log.info("LL2 poll ok, {} launches queued", published);
         } catch (Exception e) {
             state.recordFailure(now);
             metrics.pollFailed(SOURCE, sample);

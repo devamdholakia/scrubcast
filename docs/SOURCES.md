@@ -13,6 +13,7 @@ Verified 2026-12-06 with real requests.
 | Rate limit | 15 requests per 3600 s per IP on both prod and dev, from `GET /2.3.0/api-throttle/`: `{"your_request_limit":15,"limit_frequency_secs":3600,...}` |
 | Auth | None for the free tier. A paid key raises the limit |
 | Florida filter | `location__ids=12,27`. Location 12 is "Cape Canaveral SFS, FL, USA", 27 is "Kennedy Space Center, FL, USA" (from `GET /locations/?limit=100`) |
+| All US sites | From `GET /locations/?country_code=USA` on 2026-12-16, 11 locations (lifetime launch count): 12 Cape Canaveral (1135), 11 Vandenberg (932), 27 KSC (283), 21 Wallops (87), 29 Corn Ranch TX (38), 143 Starbase (24), 25 Pacific Spaceport Alaska (9), 155 White Sands (5), 31 Spaceport America (4), 1 Barking Sands HI (1), 162 Edwards (0). Set with `LL2_LOCATION_IDS` |
 | Time filter | `net__lte=<ISO time>` works (tested on dev) |
 | Ordering | `ordering=net` works |
 | Caching headers | None. Responses have no `ETag` or `Last-Modified`, so conditional requests are not possible. `HEAD` returns 405 |
@@ -79,3 +80,10 @@ Verified 2026-12-06 with a real request.
 | Shape | `{hourly_units: {...}, hourly: {time: [...], <field>: [...]}}`, times like `2026-12-06T00:00` in UTC |
 
 Historical forecast API for backtesting is checked in Phase 2.
+
+### US-wide check (2026-12-16)
+
+- Upcoming launches with NET before 2027-02-01 across all 11 US sites: 24 (Vandenberg 9, Cape Canaveral 8, Wallops 4, KSC 2, Starbase 1). Florida alone: 10
+- In list mode LL2 omits `pad.location`, use normal or detailed mode to tell sites apart
+- `probability` and `weather_concerns` were empty for every one of them, including Amazon Leo LF-04 three days before launch. The LL2 backup forecast signal is not reliable yet
+- Replaying the poller cadence over the next 7 days of real NETs: Florida only needs about 42 LL2 requests a day, all US sites about 106 a day (limit 360). Both stay under the rate limiter's 12 per hour cap
