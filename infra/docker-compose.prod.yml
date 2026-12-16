@@ -1,0 +1,76 @@
+# Production stack for the single EC2 box (t4g.small, 2 GB RAM plus 2 GB swap)
+# Real AWS for SQS and S3 through the instance role, so no LocalStack here
+# Run from the repo root: docker compose --env-file .env -f infra/docker-compose.prod.yml up -d --build
+
+name: scrubcast-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16
+    command: postgres -c shared_buffers=128MB
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scrubcast}
+      POSTGRES_USER: ${POSTGRES_USER:-scrubcast}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 64mb
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+  ingestion:
+    build: ../ingestion-service
+    image: scrubcast/ingestion-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-scrubcast}
+      POSTGRES_USER: ${POSTGRES_USER:-scrubcast}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      # No AWS_ENDPOINT_URL here, so the SDK talks to real AWS with the instance role
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_RAW_BUCKET: ${S3_RAW_BUCKET}
+      LOG_FORMAT: ecs
+      TZ: UTC
+      JAVA_TOOL_OPTIONS: -Xmx384m -XX:+UseSerialGC -Duser.timezone=UTC
+    # Only reachable from the box itself, use SSM port forwarding to look at it
+    ports:
+      - "127.0.0.1:8081:8081"
+    mem_limit: 640m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  postgres-data:
+  redis-data:

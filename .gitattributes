@@ -4,3 +4,5 @@ gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
 *.pdf binary
+*.tftpl text eol=lf
+infra/server/* text eol=lf

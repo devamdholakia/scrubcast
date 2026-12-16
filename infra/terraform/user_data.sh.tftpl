@@ -1,0 +1,48 @@
+#!/bin/bash
+# First boot setup: Docker, swap, the repo, a generated .env, the backup timer, then the stack
+# Output lands in /var/log/scrubcast-setup.log
+set -euxo pipefail
+exec > >(tee -a /var/log/scrubcast-setup.log) 2>&1
+
+dnf install -y docker git
+systemctl enable --now docker
+
+# Compose and buildx plugins aren't packaged for AL2023, take the latest arm64 releases
+plugins=/usr/local/lib/docker/cli-plugins
+mkdir -p "$plugins"
+latest_asset() {
+  curl -fsSL "https://api.github.com/repos/docker/$1/releases/latest" \
+    | grep -o '"browser_download_url": *"[^"]*"' | cut -d'"' -f4 | grep -E "$2" | head -1
+}
+curl -fsSL -o "$plugins/docker-compose" "$(latest_asset compose 'docker-compose-linux-aarch64$')"
+curl -fsSL -o "$plugins/docker-buildx" "$(latest_asset buildx 'linux-arm64$')"
+chmod +x "$plugins/docker-compose" "$plugins/docker-buildx"
+
+# 2 GB swap as a cushion for the 2 GB box, used only under pressure
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+echo 'vm.swappiness=10' > /etc/sysctl.d/99-swappiness.conf
+sysctl --system
+
+git clone "${repo_url}" /opt/scrubcast
+cd /opt/scrubcast
+
+# Password is made here and never leaves the box
+cat > .env <<EOF
+POSTGRES_DB=scrubcast
+POSTGRES_USER=scrubcast
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+AWS_REGION=${region}
+S3_RAW_BUCKET=${bucket}
+EOF
+chmod 600 .env
+
+cp infra/server/scrubcast-backup.service infra/server/scrubcast-backup.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now scrubcast-backup.timer
+
+bash infra/server/deploy.sh
+echo "scrubcast setup finished"

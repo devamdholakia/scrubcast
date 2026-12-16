@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly Scrubcast backup at 08:00 UTC (3 AM Eastern)
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+# Runs at the next boot if the box was off at backup time
+Persistent=true
+
+[Install]
+WantedBy=timers.target

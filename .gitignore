@@ -24,3 +24,9 @@ dist/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Terraform (state can hold secrets, never commit it)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

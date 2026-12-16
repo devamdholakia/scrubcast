@@ -39,7 +39,7 @@ Last updated 2026-12-06.
   - Live smoke test 2026-12-06: one real LL2 request stored 3 Florida launches, ShedLock row written, all metrics exposed
 
 **Not done in Phase 1 (in order)**
-1. Terraform in infra/terraform (one EC2 or Lightsail box running docker-compose, S3 bucket, SQS queues + DLQs, IAM role, nightly pg_dump to S3). Show resources and monthly cost from current AWS pricing, wait for OK, then apply
+1. Terraform in infra/terraform: written and planned (17 resources, about $17.60/month from the AWS Pricing API on 2026-12-15), cost approved by the owner. Apply after the code is pushed, since the box clones the repo on first boot
 2. Prometheus + Grafana in docker-compose with a provisioned dashboard (uptime, poll latency, queue depth, DLQ count, parse success rate)
 3. Forecast PDF import command: reads ~/Downloads/*Forecast*.pdf (and "Weather Briefing"), archives new ones to S3 by sha256 (skip already archived), records source = manual, enqueues on forecast-pdfs
 4. Deploy and confirm snapshots land on the server
@@ -116,4 +116,5 @@ Thanks,
 - Run the service locally: in ingestion-service, `set -a && . ../.env && set +a && ./gradlew bootRun` (Git Bash). This makes real LL2 requests
 - Tests: `./gradlew test` in each Java service, `.venv/Scripts/python -m pytest` in model-service (venv recreated after the move)
 - System Python has no requests or bs4. Use a venv
-- .gitignore has an uncommitted `bin/` line from the owner (VS Code Java output). Leave it for them
+- Local poller can also run as a container that restarts with Docker Desktop: `scrubcast-local-ingestion` (image scrubcast/ingestion-service:test) on the scrubcast_default network, pointed at LocalStack
+- AWS: account owner's IAM user dev-admin, CLI via `aws login`, region us-east-1, budget $20/month with alerts, no access keys anywhere. Prod box is reached only through SSM Session Manager
