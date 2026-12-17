@@ -162,7 +162,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 **1b. Process and harden**
 
-- [ ] **ScrubDetector**: when a snapshot's NET moves later and the old NET was within 24h, create a `scrub_event`. Fill `cause` from hold reason text when present, otherwise UNKNOWN. Can be re-run over all stored snapshots
+- [x] **ScrubDetector** (rule in docs/SOURCES.md, cause from LL2 editor comments and failreason since there is no hold reason): when a snapshot's NET moves later and the old NET was within 24h, create a `scrub_event`. Fill `cause` from hold reason text when present, otherwise UNKNOWN. Can be re-run over all stored snapshots
 - [ ] **ForecastPdfParser** (Apache PDFBox): extracts PoV for each day, primary concerns, liftoff winds, cloud layers, risk criteria, discussion text. Sets `parse_status` to OK / PARTIAL / FAILED. Failed parses keep the raw PDF for reprocessing
 - [ ] Parser tests against at least 5 saved real PDFs in `src/test/resources`
 - [ ] **WeatherPoller** (Open-Meteo, hourly for the Cape)

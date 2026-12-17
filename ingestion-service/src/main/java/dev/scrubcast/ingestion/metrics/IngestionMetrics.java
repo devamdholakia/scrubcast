@@ -21,11 +21,13 @@ public class IngestionMetrics {
     private final Map<String, AtomicLong> queueDepth = new ConcurrentHashMap<>();
     private final Counter snapshots;
     private final Counter forecastPdfs;
+    private final Counter scrubs;
 
     public IngestionMetrics(MeterRegistry registry) {
         this.registry = registry;
         this.snapshots = Counter.builder("scrubcast.launch.snapshots.created").register(registry);
         this.forecastPdfs = Counter.builder("scrubcast.forecast.pdfs.recorded").register(registry);
+        this.scrubs = Counter.builder("scrubcast.scrub.events.detected").register(registry);
     }
 
     public Timer.Sample startPoll() {
@@ -62,6 +64,10 @@ public class IngestionMetrics {
 
     public void forecastPdfRecorded() {
         forecastPdfs.increment();
+    }
+
+    public void scrubDetected() {
+        scrubs.increment();
     }
 
     public void consumerFailure(String queue) {

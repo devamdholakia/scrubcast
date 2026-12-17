@@ -3,6 +3,7 @@ package dev.scrubcast.ingestion.launch;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.scrubcast.ingestion.metrics.IngestionMetrics;
+import dev.scrubcast.ingestion.scrub.ScrubDetector;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,13 +20,15 @@ public class LaunchIngester {
     private final LaunchParser parser;
     private final LaunchRepository repository;
     private final IngestionMetrics metrics;
+    private final ScrubDetector scrubs;
 
     public LaunchIngester(ObjectMapper json, LaunchParser parser, LaunchRepository repository,
-            IngestionMetrics metrics) {
+            IngestionMetrics metrics, ScrubDetector scrubs) {
         this.json = json;
         this.parser = parser;
         this.repository = repository;
         this.metrics = metrics;
+        this.scrubs = scrubs;
     }
 
     // Returns true when a new snapshot was written
@@ -47,6 +50,7 @@ public class LaunchIngester {
         metrics.snapshotCreated();
         log.info("New snapshot for {} ({}): status={} net={}", launch.info().name(), launch.info().id(),
                 launch.state().status(), launch.state().net());
+        scrubs.detect(launch.info().id());
         return true;
     }
 }
