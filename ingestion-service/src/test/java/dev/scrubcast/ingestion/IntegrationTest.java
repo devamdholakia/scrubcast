@@ -64,13 +64,15 @@ public abstract class IntegrationTest {
                 .credentialsProvider(StaticCredentialsProvider.create(
                         AwsBasicCredentials.create(LOCALSTACK.getAccessKey(), LOCALSTACK.getSecretKey())))
                 .build()) {
-            var dlqUrl = sqs.createQueue(r -> r.queueName("launch-updates-dlq")).queueUrl();
-            var dlqArn = sqs.getQueueAttributes(r -> r.queueUrl(dlqUrl).attributeNames(QueueAttributeName.QUEUE_ARN))
-                    .attributes().get(QueueAttributeName.QUEUE_ARN);
-            var redrive = "{\"deadLetterTargetArn\":\"%s\",\"maxReceiveCount\":\"1\"}".formatted(dlqArn);
-            sqs.createQueue(r -> r.queueName("launch-updates").attributes(Map.of(
-                    QueueAttributeName.REDRIVE_POLICY, redrive,
-                    QueueAttributeName.VISIBILITY_TIMEOUT, "1")));
+            for (var queue : new String[] {"launch-updates", "forecast-pdfs"}) {
+                var dlqUrl = sqs.createQueue(r -> r.queueName(queue + "-dlq")).queueUrl();
+                var dlqArn = sqs.getQueueAttributes(r -> r.queueUrl(dlqUrl).attributeNames(QueueAttributeName.QUEUE_ARN))
+                        .attributes().get(QueueAttributeName.QUEUE_ARN);
+                var redrive = "{\"deadLetterTargetArn\":\"%s\",\"maxReceiveCount\":\"1\"}".formatted(dlqArn);
+                sqs.createQueue(r -> r.queueName(queue).attributes(Map.of(
+                        QueueAttributeName.REDRIVE_POLICY, redrive,
+                        QueueAttributeName.VISIBILITY_TIMEOUT, "1")));
+            }
         }
     }
 }

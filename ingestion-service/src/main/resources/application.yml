@@ -42,6 +42,7 @@ scrubcast:
     endpoint: ${AWS_ENDPOINT_URL:}
   queues:
     launch-updates: ${QUEUE_LAUNCH_UPDATES:launch-updates}
+    forecast-pdfs: ${QUEUE_FORECAST_PDFS:forecast-pdfs}
     monitored: launch-updates,launch-updates-dlq,forecast-pdfs,forecast-pdfs-dlq,weather-obs,weather-obs-dlq
   ll2:
     base-url: ${LL2_BASE_URL:https://ll.thespacedevs.com/2.3.0}

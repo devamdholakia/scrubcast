@@ -41,7 +41,7 @@ Last updated 2026-12-06.
 **Not done in Phase 1 (in order)**
 1. Done 2026-12-17: Terraform applied (17 resources, instance i-0084a16a2575e9e28, t4g.small, us-east-1d, bucket scrubcast-raw-<account id>). State copy in C:\Users\devd4\Documents\scrubcast-tfstate-backup, refresh it after every apply
 2. Prometheus + Grafana: built and tested locally 2026-12-17 (infra/prometheus, infra/grafana, prod compose). Uptime is the recording rule scrubcast:ll2_fresh (1 when the last LL2 success is within the max expected interval of the last hour plus 5 min, else 0), and uptime % = sum_over_time / samples the range should have, so gaps count as down. Parse success rate panel waits for the parser. Deploy needs the owner to push, then GRAFANA_ADMIN_PASSWORD added to the box .env and deploy.sh
-3. Forecast PDF import command: reads ~/Downloads/*Forecast*.pdf (and "Weather Briefing"), archives new ones to S3 by sha256 (skip already archived), records source = manual, enqueues on forecast-pdfs
+3. Forecast PDF import: built 2026-12-17. scripts/import_forecasts.py (stdlib + AWS CLI, runs on the owner's PC) uploads ~/Downloads PDFs with "Forecast" or "Weather Briefing" in the name to s3://scrubcast-raw-<account>/raw/forecasts/<sha256>.pdf, skips ones already there, sends a message on forecast-pdfs and deletes the upload if the send fails. ForecastPdfConsumer on the server records it in weather_forecast (V2, sha256 unique, parse_status PENDING). 8 pytest + 7 Java tests
 4. Done 2026-12-17: deployed by user data. First AWS poll stored 14 US launches through real SQS, test backup reached S3, checklist passed (0 inbound rules, IMDSv2, standard credits, no EIP/NAT/LB). Still to confirm: 48 h unattended through the Dec 19 launch
 5. Phase 1b: ScrubDetector, ForecastPdfParser (PDFBox, tests on 5+ real PDFs the owner downloads), WeatherPoller (Open-Meteo), Discord alert on parse or source failure, Resume metrics section in docs/RESULTS.md
 
@@ -63,7 +63,7 @@ Last updated 2026-12-06.
 ## Owner to-dos
 
 - Reopen VS Code at C:\Users\devd4\Documents\scrubcast and delete C:\Users\devd4\OneDrive\Documents\scrubcast (OneDrive was locking Gradle build folders), if not done yet
-- When a Florida launch is within 5 days, run the browser prompt below (daily, plus launch eve). Next: L-1 for KF-4 on Dec 18
+- When a Florida launch is within 5 days, run the browser prompt below (daily, plus launch eve), then `aws login` and `python scripts/import_forecasts.py` from the repo root. Next: L-1 for KF-4 on Dec 18
 - Reminders: Dec 29 (check whether the Dec 31 NETs are firm), Dec 31 (AWS shutdown)
 - Watch for a reply from 45 WS (email sent 2026-12-16)
 - Done: scripts/fetch_45ws_forecasts.py deleted, Terraform cost approved and applied, 45 WS email sent
