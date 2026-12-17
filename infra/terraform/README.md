@@ -32,6 +32,12 @@ Metrics from your browser (leave this running, then open http://localhost:18081/
 terraform output -raw metrics_tunnel
 ```
 
+Grafana dashboard (leave this running, then open http://localhost:3000):
+
+```sh
+terraform output -raw grafana_tunnel
+```
+
 ## Deploy new code
 
 Push to GitHub, then on the box:

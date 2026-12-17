@@ -32,6 +32,11 @@ public class IngestionMetrics {
 
     public void pollSucceeded(String source, Timer.Sample sample, Instant at) {
         sample.stop(pollTimer(source, "success"));
+        lastSuccess(source, at);
+    }
+
+    // Also set on every tick from Redis, so the gauge is right straight after a restart
+    public void lastSuccess(String source, Instant at) {
         gauge(lastSuccess, "scrubcast.poll.last.success.seconds", "source", source).set(at.getEpochSecond());
     }
 

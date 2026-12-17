@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.scrubcast.ingestion.IntegrationTest;
 import dev.scrubcast.ingestion.queue.QueueClient;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -28,6 +29,7 @@ class LaunchIngestionIT extends IntegrationTest {
     @Autowired JdbcClient jdbc;
     @Autowired StringRedisTemplate redis;
     @Autowired ObjectMapper json;
+    @Autowired MeterRegistry registry;
 
     private ObjectNode sample;
 
@@ -88,6 +90,16 @@ class LaunchIngestionIT extends IntegrationTest {
 
         assertThat(poller.pollIfDue()).isFalse();
         assertThat(LL2.requests()).isEqualTo(requests);
+    }
+
+    @Test
+    void lastSuccessGaugeComesFromRedisWithoutPolling() {
+        var earlier = Instant.now().minus(10, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        redis.opsForValue().set("scrubcast:ll2:last-success", earlier.toString());
+
+        assertThat(poller.pollIfDue()).as("not due yet").isFalse();
+        var gauge = registry.get("scrubcast.poll.last.success.seconds").tag("source", "ll2").gauge();
+        assertThat(gauge.value()).isEqualTo(earlier.getEpochSecond());
     }
 
     @Test

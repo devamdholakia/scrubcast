@@ -1,0 +1,13 @@
+# Scrapes the ingestion service every 30 s. Rules turn the raw gauges into an uptime series
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+scrape_configs:
+  - job_name: ingestion
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["ingestion:8081"]

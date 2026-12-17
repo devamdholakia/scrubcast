@@ -18,6 +18,11 @@ output "connect" {
   value = "aws ssm start-session --target ${aws_instance.box.id}"
 }
 
+output "grafana_tunnel" {
+  description = "Then open http://localhost:3000"
+  value       = "aws ssm start-session --target ${aws_instance.box.id} --document-name AWS-StartPortForwardingSession --parameters portNumber=3000,localPortNumber=3000"
+}
+
 output "metrics_tunnel" {
   description = "Then open http://localhost:18081/actuator/prometheus"
   value       = "aws ssm start-session --target ${aws_instance.box.id} --document-name AWS-StartPortForwardingSession --parameters portNumber=8081,localPortNumber=18081"

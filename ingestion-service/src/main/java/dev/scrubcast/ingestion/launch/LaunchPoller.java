@@ -54,6 +54,7 @@ public class LaunchPoller {
         var now = clock.instant();
         var interval = PollCadence.intervalFor(now, repository.nextActiveNet(now));
         metrics.expectedInterval(SOURCE, interval);
+        state.lastSuccess().ifPresent(at -> metrics.lastSuccess(SOURCE, at));
 
         var waitingOnSuccess = state.lastSuccess().filter(t -> t.plus(interval).isAfter(now)).isPresent();
         var waitingOnFailure = state.lastFailure().filter(t -> t.plus(RETRY_AFTER_FAILURE).isAfter(now)).isPresent();

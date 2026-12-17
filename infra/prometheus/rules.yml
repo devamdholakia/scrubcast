@@ -1,0 +1,15 @@
+groups:
+  - name: scrubcast
+    interval: 30s
+    rules:
+      # 1 when the last LL2 success is within the expected interval (plus 5 min for retries), else 0
+      # The interval is the max over the last hour, so speeding up near launch isn't counted as down
+      # Missing data (service down) also records 0. Uptime = sum of these / samples the range should have
+      - record: scrubcast:ll2_fresh
+        expr: |
+          (
+            time() - max(scrubcast_poll_last_success_seconds{source="ll2"})
+              <= bool
+            (max(max_over_time(scrubcast_poll_expected_interval_seconds{source="ll2"}[1h])) + 300)
+          )
+          or on() vector(0)

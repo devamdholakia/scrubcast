@@ -35,6 +35,7 @@ cat > .env <<EOF
 POSTGRES_DB=scrubcast
 POSTGRES_USER=scrubcast
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
+GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)
 AWS_REGION=${region}
 S3_RAW_BUCKET=${bucket}
 EOF

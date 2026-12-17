@@ -156,7 +156,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 - [x] **LaunchPoller**: fetches upcoming launches at all 11 US sites (Florida only until 2026-12-16). Adaptive schedule: 60 / 10 / 5 min (5 min is the fastest the free tier allows). Redis response cache (LL2 has no ETag, so no conditional requests). Resilience4j retry, circuit breaker and rate limiter. ShedLock on the schedule
 - [x] Every poll writes a `launch_snapshot` only if something changed (hash the relevant fields)
 - [ ] **Forecast PDF import** (replaces the automatic ForecastPdfFetcher: the 45th WS site blocks bots with a WAF challenge, see docs/SOURCES.md): reads forecast PDFs the owner downloads by hand, stores each raw PDF in S3 by sha256, records it with source = manual, enqueues on forecast-pdfs. Never re-archives a PDF already stored
-- [ ] Micrometer metrics on both pollers, Prometheus + Grafana in docker-compose (done: LaunchPoller metrics at /actuator/prometheus. Left: Prometheus + Grafana containers and dashboard)
+- [x] Micrometer metrics on the poller, Prometheus + Grafana in the prod docker-compose with a provisioned dashboard and an uptime recording rule (the forecast import gets its metrics when it is built)
 - [ ] `infra/terraform`: instance, S3 bucket, SQS queues + DLQs, IAM role, security group, nightly backup. Cost estimate shown and approved before apply
 - [ ] Deploy with docker-compose on the instance. Confirm snapshots and PDFs are landing
 
