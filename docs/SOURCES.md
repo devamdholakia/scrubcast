@@ -87,3 +87,10 @@ Historical forecast API for backtesting is checked in Phase 2.
 - In list mode LL2 omits `pad.location`, use normal or detailed mode to tell sites apart
 - `probability` and `weather_concerns` were empty for every one of them, including Amazon Leo LF-04 three days before launch. The LL2 backup forecast signal is not reliable yet
 - Replaying the poller cadence over the next 7 days of real NETs: Florida only needs about 42 LL2 requests a day, all US sites about 106 a day (limit 360). Both stay under the rate limiter's 12 per hour cap
+
+### First real forecast PDF (2026-12-17)
+
+- File: "Falcon 9 KF-4 L-2 Forecast - 19 Dec Launch.pdf", 220 KB, one page, downloaded by hand by the owner
+- 45 WS calls the mission "KF-4" while LL2 calls it "Amazon Leo (LF-04)". Names don't match across sources, so match PDFs to launches on rocket plus valid window, not on mission name
+- Text extracts cleanly. Fields on the page: Mission, Issued (local and Z), Valid windows for the primary and backup day (local and Z), Forecast Discussion, then for "Launch Day" and "24-Hour Delay": PoV percent, Primary Concerns, Weather/Visibility, Temp/Humidity, Liftoff Winds (200 ft) as direction and mph range, cloud layers (type, coverage, base, tops), Booster Recovery Weather, Solar Activity, and "Next Forecast Will Be Issued"
+- Values in this one: primary day PoV 45% (Thick Cloud Layers Rule, Cumulus Cloud Rule), backup day PoV 10% (Cumulus Cloud Rule)

@@ -39,10 +39,10 @@ Last updated 2026-12-06.
   - Live smoke test 2026-12-06: one real LL2 request stored 3 Florida launches, ShedLock row written, all metrics exposed
 
 **Not done in Phase 1 (in order)**
-1. Terraform in infra/terraform: written and planned (17 resources, about $17.60/month from the AWS Pricing API on 2026-12-15), cost approved by the owner. Apply after the code is pushed, since the box clones the repo on first boot
+1. Done 2026-12-17: Terraform applied (17 resources, instance i-0084a16a2575e9e28, t4g.small, us-east-1d, bucket scrubcast-raw-<account id>). State copy in C:\Users\devd4\Documents\scrubcast-tfstate-backup, refresh it after every apply
 2. Prometheus + Grafana in docker-compose with a provisioned dashboard (uptime, poll latency, queue depth, DLQ count, parse success rate)
 3. Forecast PDF import command: reads ~/Downloads/*Forecast*.pdf (and "Weather Briefing"), archives new ones to S3 by sha256 (skip already archived), records source = manual, enqueues on forecast-pdfs
-4. Deploy and confirm snapshots land on the server
+4. Done 2026-12-17: deployed by user data. First AWS poll stored 14 US launches through real SQS, test backup reached S3, checklist passed (0 inbound rules, IMDSv2, standard credits, no EIP/NAT/LB). Still to confirm: 48 h unattended through the Dec 19 launch
 5. Phase 1b: ScrubDetector, ForecastPdfParser (PDFBox, tests on 5+ real PDFs the owner downloads), WeatherPoller (Open-Meteo), Discord alert on parse or source failure, Resume metrics section in docs/RESULTS.md
 
 ## Decisions and findings to remember
