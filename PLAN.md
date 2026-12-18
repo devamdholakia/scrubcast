@@ -164,7 +164,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 - [x] **ScrubDetector** (rule in docs/SOURCES.md, cause from LL2 editor comments and failreason since there is no hold reason): when a snapshot's NET moves later and the old NET was within 24h, create a `scrub_event`. Fill `cause` from hold reason text when present, otherwise UNKNOWN. Can be re-run over all stored snapshots
 - [x] **ForecastPdfParser** (Apache PDFBox, ForecastParseJob reads PENDING rows from S3 every minute and links each forecast to its Florida launch by time): extracts PoV for each day, primary concerns, liftoff winds, cloud layers, risk criteria, discussion text. Sets `parse_status` to OK / PARTIAL / FAILED. Failed parses keep the raw PDF for reprocessing
-- [ ] Parser tests against at least 5 saved real PDFs in `src/test/resources` (1 of 5 so far: KF-4 L-2. Add each new download to `src/test/resources/forecasts` and ForecastPdfParserTest)
+- [ ] Parser tests against at least 5 saved real PDFs in `src/test/resources` (2 of 5 so far: KF-4 L-2 and L-1. Add each new download to `src/test/resources/forecasts` and ForecastPdfParserTest)
 - [x] **WeatherPoller** (Open-Meteo, hourly for the Cape, 48 forecast hours per poll into `weather_obs`)
 - [x] Queue consumers are idempotent (dedupe keys) and failed messages go to the DLQ
 - [x] Structured logs plus a Discord alert when a parser fails or a source returns unexpected data (also DLQ messages and S3 fetch failures, once per key per hour. Logs only until `DISCORD_WEBHOOK_URL` is set)

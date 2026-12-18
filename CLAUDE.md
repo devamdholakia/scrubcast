@@ -51,7 +51,7 @@ Last updated 2026-12-06.
 
 **Phase 1 still open**
 - 48 h unattended run, through the KF-4 launch on 2026-12-19. Then the Phase 1 review with the owner before Phase 2
-- Parser tests on 5+ real PDFs (1 so far). Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest
+- Parser tests on 5+ real PDFs (2 so far: KF-4 L-2 and L-1). Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest
 - Owner: create a Discord webhook and add DISCORD_WEBHOOK_URL to /opt/scrubcast/.env on the box, then rerun deploy.sh
 - Remeasure docs/RESULTS.md at the end of the AWS window
 

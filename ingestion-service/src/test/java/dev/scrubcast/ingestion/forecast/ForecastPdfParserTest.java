@@ -51,6 +51,25 @@ class ForecastPdfParserTest {
         assertThat(delay.boosterRecovery()).isEqualTo("Moderate");
     }
 
+    // Values checked by eye against the PDF on 2026-12-18
+    @Test
+    void kf4LaunchMinus1() throws IOException {
+        var f = parse("Falcon 9 KF-4 L-1 Forecast - 19 Dec Launch.pdf");
+
+        assertThat(f.status()).isEqualTo(Status.OK);
+        assertThat(f.issuedAt()).isEqualTo(Instant.parse("2026-12-18T14:00:00Z"));
+        assertThat(f.validStart()).isEqualTo(Instant.parse("2026-12-19T08:49:00Z"));
+        assertThat(f.nextForecast()).isEqualTo("As Required");
+        assertThat(f.discussion()).startsWith("The strong subtropical jet").contains("by late morning on Saturday");
+        assertThat(f.launchDay().pov()).isEqualTo(45);
+        assertThat(f.launchDay().weatherVisibility()).isEqualTo("Isol Showers / 7+ mi");
+        assertThat(f.delayDay().pov()).isEqualTo(5);
+        assertThat(f.delayDay().concerns()).containsExactly("Cumulus Cloud Rule");
+        assertThat(f.delayDay().liftoffWindDir()).isEqualTo(330);
+        assertThat(f.delayDay().liftoffWindMinMph()).isEqualTo(15);
+        assertThat(f.delayDay().liftoffWindMaxMph()).isEqualTo(20);
+    }
+
     @Test
     void missingSecondaryFieldsGivePartial() {
         var f = parser.parseText("""
