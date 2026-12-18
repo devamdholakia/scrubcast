@@ -13,3 +13,12 @@ groups:
             (max(max_over_time(scrubcast_poll_expected_interval_seconds{source="ll2"}[1h])) + 300)
           )
           or on() vector(0)
+      # Same idea for the hourly Open-Meteo poller
+      - record: scrubcast:weather_fresh
+        expr: |
+          (
+            time() - max(scrubcast_poll_last_success_seconds{source="open-meteo"})
+              <= bool
+            (max(max_over_time(scrubcast_poll_expected_interval_seconds{source="open-meteo"}[1h])) + 300)
+          )
+          or on() vector(0)

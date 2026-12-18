@@ -61,6 +61,8 @@ services:
       # No AWS_ENDPOINT_URL here, so the SDK talks to real AWS with the instance role
       AWS_REGION: ${AWS_REGION:-us-east-1}
       S3_RAW_BUCKET: ${S3_RAW_BUCKET}
+      # Optional, alerts only go to the log without it
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       LOG_FORMAT: ecs
       TZ: UTC
       JAVA_TOOL_OPTIONS: -Xmx384m -XX:+UseSerialGC -Duser.timezone=UTC

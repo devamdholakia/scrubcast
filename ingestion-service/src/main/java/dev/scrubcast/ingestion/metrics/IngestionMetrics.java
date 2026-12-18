@@ -28,6 +28,14 @@ public class IngestionMetrics {
         this.snapshots = Counter.builder("scrubcast.launch.snapshots.created").register(registry);
         this.forecastPdfs = Counter.builder("scrubcast.forecast.pdfs.recorded").register(registry);
         this.scrubs = Counter.builder("scrubcast.scrub.events.detected").register(registry);
+        // Registered at zero up front, or Prometheus misses the first increment
+        for (var status : new String[] {"OK", "PARTIAL", "FAILED"}) {
+            Counter.builder("scrubcast.forecast.parse").tag("status", status).register(registry);
+        }
+        for (var outcome : new String[] {"sent", "logged", "failed"}) {
+            Counter.builder("scrubcast.alerts").tag("outcome", outcome).register(registry);
+        }
+        Counter.builder("scrubcast.weather.rows.stored").register(registry);
     }
 
     public Timer.Sample startPoll() {
@@ -68,6 +76,18 @@ public class IngestionMetrics {
 
     public void scrubDetected() {
         scrubs.increment();
+    }
+
+    public void forecastParsed(String status) {
+        Counter.builder("scrubcast.forecast.parse").tag("status", status).register(registry).increment();
+    }
+
+    public void weatherRowsStored(int rows) {
+        Counter.builder("scrubcast.weather.rows.stored").register(registry).increment(rows);
+    }
+
+    public void alert(String outcome) {
+        Counter.builder("scrubcast.alerts").tag("outcome", outcome).register(registry).increment();
     }
 
     public void consumerFailure(String queue) {

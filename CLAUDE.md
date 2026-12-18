@@ -38,12 +38,22 @@ Last updated 2026-12-06.
   - 21 tests pass (unit + Testcontainers with Postgres, Redis, LocalStack)
   - Live smoke test 2026-12-06: one real LL2 request stored 3 Florida launches, ShedLock row written, all metrics exposed
 
-**Not done in Phase 1 (in order)**
-1. Done 2026-12-17: Terraform applied (17 resources, instance i-0084a16a2575e9e28, t4g.small, us-east-1d, bucket scrubcast-raw-<account id>). State copy in C:\Users\devd4\Documents\scrubcast-tfstate-backup, refresh it after every apply
-2. Prometheus + Grafana: built and tested locally 2026-12-17 (infra/prometheus, infra/grafana, prod compose). Uptime is the recording rule scrubcast:ll2_fresh (1 when the last LL2 success is within the max expected interval of the last hour plus 5 min, else 0), and uptime % = sum_over_time / samples the range should have, so gaps count as down. Parse success rate panel waits for the parser. Deploy needs the owner to push, then GRAFANA_ADMIN_PASSWORD added to the box .env and deploy.sh
-3. Forecast PDF import: built 2026-12-17. scripts/import_forecasts.py (stdlib + AWS CLI, runs on the owner's PC) uploads ~/Downloads PDFs with "Forecast" or "Weather Briefing" in the name to s3://scrubcast-raw-<account>/raw/forecasts/<sha256>.pdf, skips ones already there, sends a message on forecast-pdfs and deletes the upload if the send fails. ForecastPdfConsumer on the server records it in weather_forecast (V2, sha256 unique, parse_status PENDING). 8 pytest + 7 Java tests
-4. Done 2026-12-17: deployed by user data. First AWS poll stored 14 US launches through real SQS, test backup reached S3, checklist passed (0 inbound rules, IMDSv2, standard credits, no EIP/NAT/LB). Still to confirm: 48 h unattended through the Dec 19 launch
-5. Phase 1b: ScrubDetector built 2026-12-17 (scrub package, V3 scrub_event, runs after every new snapshot and over everything on startup). Left: ForecastPdfParser (PDFBox, tests on 5+ real PDFs the owner downloads), WeatherPoller (Open-Meteo), Discord alert on parse or source failure, Resume metrics section in docs/RESULTS.md
+**Phase 1, built 2026-12-17 (all deployed on AWS once the owner pushes the last commit)**
+- AWS via Terraform: 17 resources, instance i-0084a16a2575e9e28 (t4g.small, us-east-1d), bucket scrubcast-raw-<account id>, reached only with SSM. State copy in C:\Users\devd4\Documents\scrubcast-tfstate-backup, refresh it after every apply. Nightly pg_dump to S3 at 08:00 UTC
+- Prometheus + Grafana (infra/prometheus, infra/grafana). Uptime = recording rules scrubcast:ll2_fresh and scrubcast:weather_fresh (1 when the last success is within the max expected interval of the last hour plus 5 min), uptime % = sum_over_time / samples the range should have, so gaps count as down
+- Forecast PDF import: scripts/import_forecasts.py on the owner's PC -> S3 raw/forecasts/<sha256>.pdf -> forecast-pdfs -> ForecastPdfConsumer -> weather_forecast (PENDING)
+- ForecastParseJob + ForecastPdfParser (PDFBox, sorted by position): every minute parses PENDING rows from S3, sets OK / PARTIAL / FAILED, links the launch by valid window at Florida pads (names differ across sources). Set a row back to PENDING to reparse
+- ScrubDetector (scrub package): rule and cause keywords in docs/SOURCES.md, runs after each new snapshot and over everything on startup
+- WeatherPoller: Open-Meteo hourly for the Cape, 48 forecast hours per poll -> weather-obs -> weather_obs
+- Alerter: Discord webhook (DISCORD_WEBHOOK_URL, logs only when unset), once per key per hour via Redis, on LL2 and Open-Meteo poll failures, parse PARTIAL/FAILED, S3 fetch failures and DLQ messages
+- docs/RESULTS.md has the Resume metrics section with measured numbers
+- Tests: 64 Java, 8 pytest for scripts, 1 pytest for model-service
+
+**Phase 1 still open**
+- 48 h unattended run, through the KF-4 launch on 2026-12-19. Then the Phase 1 review with the owner before Phase 2
+- Parser tests on 5+ real PDFs (1 so far). Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest
+- Owner: create a Discord webhook and add DISCORD_WEBHOOK_URL to /opt/scrubcast/.env on the box, then rerun deploy.sh
+- Remeasure docs/RESULTS.md at the end of the AWS window
 
 ## Decisions and findings to remember
 

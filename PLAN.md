@@ -157,19 +157,19 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 - [x] Every poll writes a `launch_snapshot` only if something changed (hash the relevant fields)
 - [x] **Forecast PDF import** (`scripts/import_forecasts.py` plus ForecastPdfConsumer; replaces the automatic ForecastPdfFetcher: the 45th WS site blocks bots with a WAF challenge, see docs/SOURCES.md): reads forecast PDFs the owner downloads by hand, stores each raw PDF in S3 by sha256, records it with source = manual, enqueues on forecast-pdfs. Never re-archives a PDF already stored
 - [x] Micrometer metrics on the poller, Prometheus + Grafana in the prod docker-compose with a provisioned dashboard and an uptime recording rule (the forecast import gets its metrics when it is built)
-- [ ] `infra/terraform`: instance, S3 bucket, SQS queues + DLQs, IAM role, security group, nightly backup. Cost estimate shown and approved before apply
-- [ ] Deploy with docker-compose on the instance. Confirm snapshots and PDFs are landing
+- [x] `infra/terraform`: instance, S3 bucket, SQS queues + DLQs, IAM role, security group, nightly backup. Cost estimate shown and approved before apply
+- [x] Deploy with docker-compose on the instance. Confirm snapshots and PDFs are landing (2026-12-17)
 
 **1b. Process and harden**
 
 - [x] **ScrubDetector** (rule in docs/SOURCES.md, cause from LL2 editor comments and failreason since there is no hold reason): when a snapshot's NET moves later and the old NET was within 24h, create a `scrub_event`. Fill `cause` from hold reason text when present, otherwise UNKNOWN. Can be re-run over all stored snapshots
-- [ ] **ForecastPdfParser** (Apache PDFBox): extracts PoV for each day, primary concerns, liftoff winds, cloud layers, risk criteria, discussion text. Sets `parse_status` to OK / PARTIAL / FAILED. Failed parses keep the raw PDF for reprocessing
-- [ ] Parser tests against at least 5 saved real PDFs in `src/test/resources`
-- [ ] **WeatherPoller** (Open-Meteo, hourly for the Cape)
-- [ ] Queue consumers are idempotent (dedupe keys) and failed messages go to the DLQ
-- [ ] Structured logs plus a Discord alert when a parser fails or a source returns unexpected data
-- [ ] Grafana dashboard covers ingestion uptime, poll latency, queue depth, DLQ count and parse success rate
-- [ ] Start the "Resume metrics" section in `docs/RESULTS.md` (launches tracked, PDFs archived, ingestion uptime, parse success rate)
+- [x] **ForecastPdfParser** (Apache PDFBox, ForecastParseJob reads PENDING rows from S3 every minute and links each forecast to its Florida launch by time): extracts PoV for each day, primary concerns, liftoff winds, cloud layers, risk criteria, discussion text. Sets `parse_status` to OK / PARTIAL / FAILED. Failed parses keep the raw PDF for reprocessing
+- [ ] Parser tests against at least 5 saved real PDFs in `src/test/resources` (1 of 5 so far: KF-4 L-2. Add each new download to `src/test/resources/forecasts` and ForecastPdfParserTest)
+- [x] **WeatherPoller** (Open-Meteo, hourly for the Cape, 48 forecast hours per poll into `weather_obs`)
+- [x] Queue consumers are idempotent (dedupe keys) and failed messages go to the DLQ
+- [x] Structured logs plus a Discord alert when a parser fails or a source returns unexpected data (also DLQ messages and S3 fetch failures, once per key per hour. Logs only until `DISCORD_WEBHOOK_URL` is set)
+- [x] Grafana dashboard covers ingestion uptime, poll latency, queue depth, DLQ count and parse success rate
+- [x] Start the "Resume metrics" section in `docs/RESULTS.md` (launches tracked, PDFs archived, ingestion uptime, parse success rate)
 
 **Done when:** it is deployed and archiving 24/7 by Dec 12, runs unattended for 48 hours, captures every Florida launch, and archives every forecast PDF.
 

@@ -1,6 +1,7 @@
 package dev.scrubcast.ingestion.launch;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.scrubcast.ingestion.alert.Alerter;
 import dev.scrubcast.ingestion.metrics.IngestionMetrics;
 import dev.scrubcast.ingestion.queue.QueueClient;
 import dev.scrubcast.ingestion.queue.QueueProperties;
@@ -30,9 +31,11 @@ public class LaunchPoller {
     private final ObjectMapper json;
     private final IngestionMetrics metrics;
     private final Clock clock;
+    private final Alerter alerter;
 
     public LaunchPoller(Ll2Client client, Ll2PollState state, LaunchRepository repository, QueueClient queue,
-            QueueProperties queues, ObjectMapper json, IngestionMetrics metrics, Clock clock) {
+            QueueProperties queues, ObjectMapper json, IngestionMetrics metrics, Clock clock,
+            Alerter alerter) {
         this.client = client;
         this.state = state;
         this.repository = repository;
@@ -41,6 +44,7 @@ public class LaunchPoller {
         this.json = json;
         this.metrics = metrics;
         this.clock = clock;
+        this.alerter = alerter;
     }
 
     // Ticks every minute and only calls LL2 when the cadence says a poll is due
@@ -77,6 +81,7 @@ public class LaunchPoller {
             state.recordFailure(now);
             metrics.pollFailed(SOURCE, sample);
             log.warn("LL2 poll failed, retrying in {}: {}", RETRY_AFTER_FAILURE, e.toString());
+            alerter.send("source-ll2", "LL2 poll failed, retrying in %s: %s".formatted(RETRY_AFTER_FAILURE, e.getMessage()));
         }
     }
 

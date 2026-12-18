@@ -102,3 +102,16 @@ Historical forecast API for backtesting is checked in Phase 2.
 - Cause: keyword rules over LL2 `updates[].comment` posted from 6 hours before the earlier snapshot to 24 hours after the move (newest first), then `failreason`. Order RECOVERY, WEATHER, RANGE, TECHNICAL, else UNKNOWN. Update ids are part of the snapshot hash, so a comment posted later creates a new snapshot and a rerun upgrades an UNKNOWN cause
 - One row per launch and old NET (`scrub_event` unique key), rebuilt over all snapshots on every service start
 - Not yet checked against a real LL2 scrub. The first real one (possibly KF-4 on 2026-12-19, 45% PoV) should be compared with what LL2 editors wrote
+
+### Forecast PDF parsing (2026-12-18)
+
+- PDFBox 3.0.7 with `setSortByPosition(true)` keeps each table row on one line. Without it the vertical "Launch Day" and "24-Hour Delay" labels and the cloud table come out in a less useful order
+- The text splits on "Probability of Violating Weather Constraints": the part before is the header and discussion, then the launch day section, then the 24-hour delay section. The vertical side labels come out at the very end ("Notes 24-Hour Delay Launch Day"), so the order of the two sections is what tells them apart
+- Times: dates are local, and each time is given as local and Z, e.g. `19-Dec-26 / 0349 – 0633L (0849 – 1133Z)`. The Z time is used. When the Z time is earlier than the local time it falls on the next UTC day. The dash is an en dash (U+2013)
+- Cloud rows sit inside other lines, e.g. `Temp/Humidity: 61°F / 83% Cumulus Scattered 2,000 12,000 Solar Activity: Low`, so layers are found by the pattern type, coverage, base, tops anywhere in the section
+- Not on this form: the plan's `pov_48h` and `upper_wind_shear`. Columns for them were not added
+- Status: FAILED without the launch day PoV or valid window, PARTIAL when anything else is missing, OK otherwise
+
+### Open-Meteo recheck (2026-12-18)
+
+- Same request as the poller (`hourly=temperature_2m,cloud_cover,precipitation_probability,cape,wind_speed_10m,wind_gusts_10m&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=UTC&forecast_days=2`) returned HTTP 200, 2.8 KB, 48 hourly values from the current UTC hour. Saved as `ingestion-service/src/test/resources/open-meteo-forecast.json`

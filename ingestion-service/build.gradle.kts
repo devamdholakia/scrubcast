@@ -39,6 +39,8 @@ dependencies {
     implementation("io.micrometer:micrometer-registry-prometheus")
 
     implementation("software.amazon.awssdk:sqs")
+    implementation("software.amazon.awssdk:s3")
+    implementation("org.apache.pdfbox:pdfbox:3.0.7")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")

@@ -40,9 +40,11 @@ scrubcast:
     region: ${AWS_REGION:us-east-1}
     # Empty on AWS, LocalStack URL for local dev
     endpoint: ${AWS_ENDPOINT_URL:}
+    raw-bucket: ${S3_RAW_BUCKET:scrubcast-raw}
   queues:
     launch-updates: ${QUEUE_LAUNCH_UPDATES:launch-updates}
     forecast-pdfs: ${QUEUE_FORECAST_PDFS:forecast-pdfs}
+    weather-obs: ${QUEUE_WEATHER_OBS:weather-obs}
     monitored: launch-updates,launch-updates-dlq,forecast-pdfs,forecast-pdfs-dlq,weather-obs,weather-obs-dlq
   ll2:
     base-url: ${LL2_BASE_URL:https://ll.thespacedevs.com/2.3.0}
@@ -51,9 +53,30 @@ scrubcast:
     horizon-days: 30
     user-agent: ${LL2_USER_AGENT:scrubcast-ingestion}
 
+  weather:
+    base-url: ${OPEN_METEO_BASE_URL:https://api.open-meteo.com}
+    location: cape
+    # Verified point, resolves to 28.505, -80.590 between SLC-40 and LC-39A
+    latitude: 28.5
+    longitude: -80.6
+    forecast-days: 2
+    user-agent: ${LL2_USER_AGENT:scrubcast-ingestion}
+  alerts:
+    discord-webhook-url: ${DISCORD_WEBHOOK_URL:}
+    throttle: 1h
+
 resilience4j:
   retry:
     instances:
+      openmeteo:
+        max-attempts: 3
+        wait-duration: 10s
+      discord:
+        max-attempts: 2
+        wait-duration: 2s
+      s3:
+        max-attempts: 3
+        wait-duration: 2s
       ll2:
         max-attempts: 2
         wait-duration: 20s
@@ -62,6 +85,16 @@ resilience4j:
           - org.springframework.web.client.HttpServerErrorException
   circuitbreaker:
     instances:
+      openmeteo:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30m
+      discord:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10m
       ll2:
         sliding-window-size: 4
         minimum-number-of-calls: 2
