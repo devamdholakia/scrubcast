@@ -2,8 +2,10 @@ package dev.scrubcast.ingestion.scrub;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -22,16 +24,39 @@ public class ScrubRepository {
 
     public List<ScrubRule.Snapshot> snapshots(UUID launchId) {
         return jdbc.sql("""
-                SELECT polled_at, status, net, net_precision FROM launch_snapshot
+                SELECT polled_at, status, net, net_precision, window_end FROM launch_snapshot
                 WHERE launch_id = :id ORDER BY polled_at, id
                 """)
                 .param("id", launchId)
                 .query((rs, n) -> new ScrubRule.Snapshot(
                         rs.getTimestamp("polled_at").toInstant(),
                         rs.getString("status"),
-                        rs.getTimestamp("net") == null ? null : rs.getTimestamp("net").toInstant(),
-                        rs.getString("net_precision")))
+                        instant(rs.getTimestamp("net")),
+                        rs.getString("net_precision"),
+                        instant(rs.getTimestamp("window_end"))))
                 .list();
+    }
+
+    // Drops events the current rule no longer finds. They are derived from snapshots, so nothing is lost
+    public int removeExcept(UUID launchId, Set<Instant> oldNets) {
+        var removed = 0;
+        var stored = jdbc.sql("SELECT old_net FROM scrub_event WHERE launch_id = :id")
+                .param("id", launchId)
+                .query(Timestamp.class)
+                .list();
+        for (var oldNet : stored) {
+            if (!oldNets.contains(oldNet.toInstant())) {
+                removed += jdbc.sql("DELETE FROM scrub_event WHERE launch_id = :id AND old_net = :oldNet")
+                        .param("id", launchId)
+                        .param("oldNet", oldNet)
+                        .update();
+            }
+        }
+        return removed;
+    }
+
+    private static Instant instant(Timestamp value) {
+        return value == null ? null : value.toInstant();
     }
 
     // The newest snapshot carries every editor comment posted so far

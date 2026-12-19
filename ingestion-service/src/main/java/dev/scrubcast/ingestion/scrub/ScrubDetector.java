@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -48,12 +49,14 @@ public class ScrubDetector {
     public int detect(UUID launchId) {
         var snapshots = repository.snapshots(launchId);
         var created = 0;
+        var found = new HashSet<Instant>();
         for (var i = 1; i < snapshots.size(); i++) {
             var before = snapshots.get(i - 1);
             var move = ScrubRule.check(before, snapshots.get(i));
             if (move.isEmpty()) {
                 continue;
             }
+            found.add(move.get().oldNet());
             var cause = CauseClassifier.classify(texts(launchId, before.polledAt(), move.get().detectedAt()));
             if (repository.save(launchId, move.get(), cause)) {
                 created++;
@@ -61,6 +64,10 @@ public class ScrubDetector {
                 log.info("Scrub detected for {}: NET {} -> {}, cause {}", launchId, move.get().oldNet(),
                         move.get().newNet(), cause.cause());
             }
+        }
+        var removed = repository.removeExcept(launchId, found);
+        if (removed > 0) {
+            log.info("Removed {} scrub events for {} that the current rule rejects", removed, launchId);
         }
         return created;
     }

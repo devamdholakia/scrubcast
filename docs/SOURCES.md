@@ -85,7 +85,7 @@ Historical forecast API for backtesting is checked in Phase 2.
 
 - Upcoming launches with NET before 2027-02-01 across all 11 US sites: 24 (Vandenberg 9, Cape Canaveral 8, Wallops 4, KSC 2, Starbase 1). Florida alone: 10
 - In list mode LL2 omits `pad.location`, use normal or detailed mode to tell sites apart
-- `probability` and `weather_concerns` were empty for every one of them, including Amazon Leo LF-04 three days before launch. The LL2 backup forecast signal is not reliable yet
+- `probability` and `weather_concerns` were empty for every one of them, including Amazon Leo LF-04 three days before launch. Corrected 2026-12-19: `probability` is filled in late. LF-04 got 55 on 2026-12-18 (matching the 45% PoV) and 70 in the first snapshot after liftoff. Use only values from snapshots taken before launch, and check coverage over past launches in Phase 2
 - Replaying the poller cadence over the next 7 days of real NETs: Florida only needs about 42 LL2 requests a day, all US sites about 106 a day (limit 360). Both stay under the rate limiter's 12 per hour cap
 
 ### First real forecast PDF (2026-12-17)
@@ -97,11 +97,12 @@ Historical forecast API for backtesting is checked in Phase 2.
 
 ### Scrub detection rule (2026-12-17)
 
-- A scrub is two consecutive snapshots of a launch where the NET moved later by at least 1 hour, the old NET had precision SEC, MIN or HR, the old status was not Success, Failure or Partial Failure, and the old NET was no more than 24 hours after the poll that saw the move (it can be in the past if the move was noticed late)
-- Moves of under an hour are holds inside the window. Moves seen more than 24 hours ahead are reschedules. Both are left out, and the thresholds live in ScrubRule
+- A scrub is two consecutive snapshots of a launch where the NET moved later by at least 1 hour and past the end of the old launch window, the old NET had precision SEC, MIN or HR, the old status was not Success, Failure or Partial Failure, and the old NET was no more than 24 hours after the poll that saw the move (it can be in the past if the move was noticed late)
+- Moves of under an hour, and longer moves that stay inside the old window, are the same attempt running late. Without a window end only the 1 hour limit applies. Moves seen more than 24 hours ahead are reschedules. Both are left out, and the thresholds live in ScrubRule
 - Cause: keyword rules over LL2 `updates[].comment` posted from 6 hours before the earlier snapshot to 24 hours after the move (newest first), then `failreason`. Order RECOVERY, WEATHER, RANGE, TECHNICAL, else UNKNOWN. Update ids are part of the snapshot hash, so a comment posted later creates a new snapshot and a rerun upgrades an UNKNOWN cause
-- One row per launch and old NET (`scrub_event` unique key), rebuilt over all snapshots on every service start
-- Not yet checked against a real LL2 scrub. The first real one (possibly KF-4 on 2026-12-19, 45% PoV) should be compared with what LL2 editors wrote
+- One row per launch and old NET (`scrub_event` unique key), rebuilt over all snapshots on every service start. A rebuild also removes events the current rule no longer finds
+- Corrected 2026-12-19 after a false scrub: KF-4 slipped 08:53 -> 08:54 -> 09:19 -> 10:52 -> 11:18 UTC inside its 08:54 to 11:18 window and launched at 11:18. The first version ignored the window and flagged the 09:19 -> 10:52 step
+- Still not checked against a real scrub. LL2 editors only wrote "Now targeting Dec 19 at ..." for these slips, with no reason
 
 ### Forecast PDF parsing (2026-12-18)
 

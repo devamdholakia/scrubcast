@@ -9,8 +9,10 @@ import dev.scrubcast.ingestion.launch.LaunchPoller;
 import dev.scrubcast.ingestion.launch.LaunchUpdateConsumer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +46,8 @@ class ScrubDetectionIT extends IntegrationTest {
         launch = (ObjectNode) sample.withArray("results").get(0);
         net = Instant.now().plus(3, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
         launch.put("net", net.toString());
+        launch.put("window_start", net.toString());
+        launch.put("window_end", net.plus(150, ChronoUnit.MINUTES).toString());
         ((ObjectNode) launch.get("net_precision")).put("abbrev", "MIN");
         ((ObjectNode) launch.get("status")).put("abbrev", "Go");
         pollAndStore();
@@ -88,6 +92,31 @@ class ScrubDetectionIT extends IntegrationTest {
     void holdOfMinutesIsNotAScrub() {
         launch.put("net", net.plus(20, ChronoUnit.MINUTES).toString());
         pollAndStore();
+
+        assertThat(count()).isZero();
+    }
+
+    @Test
+    void slipOfHoursInsideTheWindowIsNotAScrub() {
+        launch.put("net", net.plus(2, ChronoUnit.HOURS).toString());
+        pollAndStore();
+
+        assertThat(count()).isZero();
+    }
+
+    @Test
+    void rerunRemovesAnEventTheRuleNoLongerFinds() {
+        launch.put("net", net.plus(2, ChronoUnit.HOURS).toString());
+        pollAndStore();
+        jdbc.sql("""
+                INSERT INTO scrub_event (launch_id, detected_at, old_net, new_net, hours_before_old_net, delay_hours, cause)
+                SELECT id, now(), :net, :net, 1, 2, 'UNKNOWN' FROM launch WHERE id = :id
+                """)
+                .param("net", Timestamp.from(net))
+                .param("id", UUID.fromString(launch.path("id").asText()))
+                .update();
+
+        detector.detectAll();
 
         assertThat(count()).isZero();
     }
