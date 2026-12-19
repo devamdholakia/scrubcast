@@ -79,7 +79,7 @@ Verified 2026-12-06 with a real request.
 | Units | `wind_speed_unit=mph`, `temperature_unit=fahrenheit`, `timezone=UTC` work |
 | Shape | `{hourly_units: {...}, hourly: {time: [...], <field>: [...]}}`, times like `2026-12-06T00:00` in UTC |
 
-Historical forecast API for backtesting is checked in Phase 2.
+Historical APIs for the backfill are under "Open-Meteo history" below.
 
 ### US-wide check (2026-12-16)
 
@@ -135,4 +135,18 @@ Checked on the 800 most recent past launches at the two Florida locations (of 14
 - The 45 scrubs with no stated reason are in `model-service/dataset/scrub_reasons.csv`. Each reason was checked against the text of the linked page, not only the search summary. 25 got a reason: 10 launch site weather, 3 recovery weather, 12 other. 20 stay unknown and must not be used as "not weather" (19 since 2022)
 - Three are marked `likely` because the page infers the reason or sources disagree: Starlink 10-2 on 2024-06-12, Starlink 6-83 on 2025-05-12 and KF-02 on 2025-08-08
 - Known gap: LL2 misses some scrubs. Nusantara Lima was also scrubbed on 2025-09-09 and 2025-09-10 local time per Spaceflight Now, and LL2 has only the first scrub
+- Upper level winds count as ascent weather, not launch site weather. They are a limit on the rocket in flight and the two 45th WS PDFs we have don't list them
 - `GET /api-throttle/` returns the current LL2 usage and does not count against the limit
+
+### Open-Meteo history (2026-12-19)
+
+Checked with real requests for the Cape point, 2022-01-01 to 2026-12-18. No key needed. Same hourly shape as the live API.
+
+| API | What it returns | Coverage found |
+|---|---|---|
+| `historical-forecast-api.open-meteo.com/v1/forecast` | The newest forecast for each hour | Cloud mid, precipitation, CAPE and gusts: every hour since 2022. `precipitation_probability` only from 2024-04-25 |
+| `previous-runs-api.open-meteo.com/v1/forecast` with `<field>_previous_day1` | The forecast made 24 hours earlier | Total cloud, precipitation, CAPE and gusts from 2024-01-19 12:00 UTC. Low and mid cloud came back empty |
+| `archive-api.open-meteo.com/v1/archive` | Reanalysis of what happened | CAPE came back empty, and it is after the fact weather. Not used |
+
+- Five years in one request took 52 s, so `dataset/weather.py` asks for one year at a time, three at once (41 s for all 8 files)
+- `precipitation_probability` was left out because it misses more than two of the five years

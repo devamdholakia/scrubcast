@@ -175,15 +175,15 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 2: Historical backfill and dataset (by Dec 19)
 
-- [ ] Backfill past launches from Launch Library 2 for all US sites, since 2022 (`python -m dataset.backfill` in model-service; paginate slowly under the rate limit, resumable job)
+- [x] Backfill past launches from Launch Library 2 for all US sites, since 2022 (`python -m dataset.backfill` in model-service; paginate slowly under the rate limit, resumable job)
 - [x] Investigate how to detect past scrubs (LL2 editor comments from 2022 on, plus `model-service/dataset/scrub_reasons.csv` with a source link per reason): LL2 fields (status history, updates, NET changes), plus a manually curated CSV for recent seasons if needed. Write findings in `docs/SOURCES.md` before building
-- [ ] Try to backfill older 45th WS PDFs if their URLs follow a predictable pattern. Record coverage (how many launches have a forecast)
-- [ ] Backfill historical weather for each launch window from Open-Meteo
-- [ ] Export script: one row per launch attempt with features + label (`weather_scrub` 0/1), saved as Parquet for the model service
-- [ ] `docs/DATA_MODEL.md` updated with dataset definition and known gaps
+- [ ] Older 45th WS PDFs: waiting on a reply from the squadron, the site blocks automated downloads and we don't work around that. LL2 forecast comments stand in, coverage is in `docs/DATA_REPORT.md`
+- [x] Backfill historical weather for each attempt from Open-Meteo (`python -m dataset.weather`, same day forecasts from 2022, day ahead ones from 2024-01-19)
+- [x] Export script (`model-service/dataset/export.py`, slips and unknown reasons keep an empty label): one row per launch attempt with features + label (`weather_scrub` 0/1), saved as Parquet for the model service
+- [x] `docs/DATA_MODEL.md` updated with dataset definition and known gaps
 - [x] **Fallback check** (2026-12-19: owner approved keeping the weather scrub target, launch site weather only): if the data report shows too few labeled weather scrubs for a meaningful model, stop and propose an alternate target (any delay, or whether the official PoV rises before launch). Do not change the target without approval
 
-- [ ] US-wide launch report: launches, scrubs and delays per site and per rocket, from the archive and backfill (all sites, not only Florida)
+- [x] US-wide launch report (`docs/DATA_REPORT.md`): launches, scrubs and delays per site and per rocket, from the archive and backfill (all sites, not only Florida)
 
 **Done when:** there's a clean Florida dataset with a row count, scrub rate and forecast coverage printed in a short data report, plus the US-wide report.
 

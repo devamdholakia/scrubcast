@@ -16,7 +16,7 @@ def launch(*updates, net="2026-05-15T22:05:00Z"):
 # All real LL2 comments
 @pytest.mark.parametrize("comment, reason", [
     ("Scrub due to launch site weather.", "launch_weather"),
-    ("Scrubbed due to upper level winds, next possible attempt tomorrow.", "launch_weather"),
+    ("Scrubbed due to upper level winds, next possible attempt tomorrow.", "ascent_weather"),
     ("24 hours slip due to weather.", "launch_weather"),
     ("Delayed to NET May 27 due to weather.", "launch_weather"),
     ("Scrubbed due to recovery weather conditions", "recovery_weather"),
@@ -102,3 +102,9 @@ def test_slip_that_still_flew_the_same_day_is_not_a_stop():
         ("2022-08-09T22:30:00Z", "Delayed to 02:14 UTC due to upper level winds."), net="2022-08-10T02:14:00Z"))
 
     assert [a.reason for a in attempts] == ["flown"]
+
+
+def test_standing_down_weeks_ahead_is_not_a_scrub():
+    assert stop_kind("Standing down from the July CFT launch opportunity due to the discovery of new issues") == "slip"
+    assert stop_kind("NET August 30 due to unfavorable weather at Dragon abort/nominal landing sites.") == "slip"
+    assert stop_kind("Standing down from today's attempt due to weather") == "scrub"

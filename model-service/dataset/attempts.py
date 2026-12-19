@@ -35,15 +35,16 @@ def _re(pattern):
     return re.compile(pattern, re.IGNORECASE)
 
 
-STOP = _re(r"\bscrub|\bstand(?:ing)? down|\bstood down|\babort(?:ed)?\b(?! (?:contingency|recovery|/|site|weather))"
+STOP = _re(r"\bscrub|\bstand(?:ing)? down|\bstood down|\babort(?:ed)?\b(?!/| (?:contingency|recovery|/|site|weather))"
            r"|\b24[- ]?h(?:ou)?rs? (?:slip|delay|recycle)|\b(?:delayed|slipp?e?d?|pushed) by (?:a|1|one|24)[ -]?(?:day|h)")
-LAUNCH_DAY = _re(r"\bscrub|\bstand(?:ing)? down|\bstood down|\babort(?:ed)?\b(?! (?:contingency|recovery|/|site|weather))")
+LAUNCH_DAY = _re(r"\bscrub|\bstand(?:ing)? down|\bstood down|\babort(?:ed)?\b(?!/| (?:contingency|recovery|/|site|weather))")
 MOVE = _re(r"\bdelay|\bpostpon|\bslip|\bpush|\bNET\b")
 WEATHER = _re(r"(?<!space )(?<!launch )\bweather\b|\bwinds?\b|\bclouds?\b|\blightning\b|\bthunderstorms?\b|\banvil\b|\bcumulus\b")
 DUE_TO_WEATHER = _re(r"(?:due to|because of|pending|for)\b[^.;]*\b(?:weather|winds?|clouds?|lightning)\b")
 NOT_LAUNCH_DAY = _re(r"space weather|solar storm|winter storm|hurricane|vehicle processing")
 RECOVERY = _re(r"recovery|offshore|booster landing|splashdown|landing sites?|droneship")
-ASCENT = _re(r"\bascent\b|flight path")
+# Upper level winds are a limit on the rocket in flight. The 45th WS forecasts we have do not list them
+ASCENT = _re(r"\bascent\b|flight path|upper[- ]level winds?")
 STATED = _re(r"due to|because|caused|\bissue|\bfor (?:more|additional)|\bto allow\b|review|troubleshoot|hurricane")
 GO = _re(r"weather[^.%]*?(\d{1,3})\s*%|(\d{1,3})\s*%\s*(?:go\b|favou?rable|chance of favou?rable)")
 
@@ -95,7 +96,9 @@ def stop_reason(comment):
 def stop_kind(comment):
     # "Delayed following the Starlink 6-25 scrub" is about another launch
     about_another = re.search(r"(?:following|due to) (?:the )?(?:scrub of|[^.]* scrub\b)", comment, re.IGNORECASE)
-    return SCRUB if LAUNCH_DAY.search(comment) and not about_another else SLIP
+    # "Standing down from the July CFT launch opportunity" came weeks before the attempt
+    weeks_ahead = re.search(r"down from the \w+ [^.]*opportunity", comment, re.IGNORECASE)
+    return SCRUB if LAUNCH_DAY.search(comment) and not about_another and not weeks_ahead else SLIP
 
 
 def extract(launch, reviewed=None):

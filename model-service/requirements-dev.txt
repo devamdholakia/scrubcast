@@ -1,3 +1,6 @@
 -r requirements.txt
+pyarrow==26.0.1
+# Windows has no time zone data of its own
+tzdata==2026.6
 pytest==9.2.0
 httpx2==2.16.0

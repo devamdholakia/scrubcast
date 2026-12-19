@@ -47,7 +47,7 @@ Last updated 2026-12-06.
 - WeatherPoller: Open-Meteo hourly for the Cape, 48 forecast hours per poll -> weather-obs -> weather_obs
 - Alerter: Discord webhook (DISCORD_WEBHOOK_URL, logs only when unset), once per key per hour via Redis, on LL2 and Open-Meteo poll failures, parse PARTIAL/FAILED, S3 fetch failures and DLQ messages
 - docs/RESULTS.md has the Resume metrics section with measured numbers
-- Tests: 69 Java, 8 pytest for scripts, 1 pytest for model-service
+- Tests: 69 Java in ingestion-service, 8 pytest for scripts, 46 pytest for model-service
 
 **Phase 1 still open**
 - 48 h unattended run, through the KF-4 launch on 2026-12-19. Then the Phase 1 review with the owner before Phase 2
@@ -55,10 +55,12 @@ Last updated 2026-12-06.
 - Owner: create a Discord webhook and add DISCORD_WEBHOOK_URL to /opt/scrubcast/.env on the box, then rerun deploy.sh
 - Remeasure docs/RESULTS.md at the end of the AWS window
 
-**Phase 2, started 2026-12-19**
+**Phase 2, built 2026-12-19, waiting for the owner's review**
 - model-service/dataset/backfill.py (resumable LL2 download into data/raw/ll2, git ignored), attempts.py (attempts with reasons from editor comments), scrub_reasons.csv (reviewed reasons with source links, owner to review)
 - Label decided by the owner: weather scrub = launch site weather only. Recovery and ascent weather are separate, unknown reasons stay out of training
-- Next: hourly weather per attempt from Open-Meteo, Parquet export, docs/DATA_MODEL.md, data report and the US-wide report
+- weather.py (Open-Meteo by year into data/raw/open-meteo), export.py (data/florida_attempts.parquet), report.py (writes docs/DATA_REPORT.md with Florida and US-wide sections). Rebuild steps in docs/DATA_MODEL.md
+- Slips have no known attempt hour, so they stay in the table with an empty label
+- Phase 3: say which weather a model used. same_day_* is newer than the official forecast, day_ahead_* is fairer but starts 2024-01-19. Never use the comment column as a feature
 
 ## Decisions and findings to remember
 
