@@ -189,15 +189,15 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 3: Model service (by Dec 26)
 
-- [ ] Features: official PoV, primary concern flags (cumulus, anvil, lightning, winds, thick cloud), cloud tops, liftoff wind max, booster recovery risk, precip probability, CAPE, hour of day (local), month, rocket family, pad, provider's recent scrub rate
-- [ ] Baseline 1: official PoV used directly as the scrub probability
-- [ ] Model: logistic regression first, then XGBoost only if it clearly helps. Calibrate with scikit-learn `CalibratedClassifierCV` (sigmoid or isotonic, picked on validation data, with time-ordered folds)
-- [ ] Time-based split (train on older launches, test on newer). No random split
-- [ ] Metrics: Brier score, log loss, calibration curve, compared against Baseline 1. Write results to `docs/RESULTS.md` with plots
-- [ ] Simple backup-day rule: p_launch_by_backup = 1 - p_scrub_today * p_scrub_backup (using the 24h PoV features). No simulation
-- [ ] Technical scrub base rate per rocket family, reported separately
-- [ ] `POST /predict` (launch features in, probabilities + top contributing factors out) and `GET /model/info`
-- [ ] Version models, save artifacts, log which version made each prediction
+- [x] Features: official PoV, primary concern flags (cumulus, anvil, lightning, winds, thick cloud), cloud tops, liftoff wind max, booster recovery risk, precip probability, CAPE, hour of day (local), month, rocket family, pad, provider's recent scrub rate. Built 2026-12-19 with PoV, gusts, CAPE and cloud cover only: 20 weather scrubs can't support more, and the PDF fields exist for two forecasts. The served model uses PoV alone, see docs/RESULTS.md
+- [x] Baseline 1: official PoV used directly as the scrub probability
+- [x] Model: logistic regression first, then XGBoost only if it clearly helps (not tried, too few scrubs). Calibrate with scikit-learn `CalibratedClassifierCV` (sigmoid or isotonic, picked on validation data, with time-ordered folds)
+- [x] Time-based split (train on older launches, test on newer). No random split
+- [x] Metrics: Brier score, log loss, calibration curve, compared against Baseline 1. Write results to `docs/RESULTS.md` with plots
+- [x] Simple backup-day rule: p_launch_by_backup = 1 - p_scrub_today * p_scrub_backup (using the 24h PoV features). No simulation
+- [x] Technical scrub base rate per rocket family, reported separately
+- [x] `POST /predict` (launch features in, probabilities + top contributing factors out) and `GET /model/info`
+- [x] Version models, save artifacts, log which version made each prediction
 
 **Done when:** `docs/RESULTS.md` shows Brier score vs the official forecast, honestly, even if the model doesn't win.
 

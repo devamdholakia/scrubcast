@@ -1,6 +1,6 @@
 # Scrubcast
 
-Scrubcast predicts whether a rocket launch from Cape Canaveral or Kennedy Space Center will scrub. It archives every Florida launch schedule change and every official 45th Weather Squadron forecast, trains a calibrated weather-scrub model on that data, and compares it honestly against the official Probability of Violation. An AI agent explains the odds in plain language (with sources), answers questions through a chat API and an MCP server, and sends Discord alerts when a launch's odds change.
+Scrubcast predicts whether a rocket launch from Cape Canaveral or Kennedy Space Center will scrub. It archives every Florida launch schedule change and every official 45th Weather Squadron forecast, trains a calibrated weather-scrub model on that data, and compares it honestly against the official Probability of Violation. On 212 past attempts (11 weather scrubs), recalibrating the official number cut its Brier score from 0.082 to 0.042. Method and limits are in [docs/RESULTS.md](docs/RESULTS.md). An AI agent explains the odds in plain language (with sources), answers questions through a chat API and an MCP server, and sends Discord alerts when a launch's odds change.
 
 See [PLAN.md](PLAN.md) for the full plan and phases.
 

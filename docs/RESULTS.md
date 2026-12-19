@@ -15,7 +15,7 @@ Last measured 2026-12-19 17:25 UTC on the AWS box (i-0084a16a2575e9e28), about 4
 | Parse success rate | 2 of 2 OK | `SELECT parse_status, count(*) FROM weather_forecast GROUP BY parse_status` on the box. Two PDFs for the same launch are far too few to call this a rate |
 | Scrubs detected | 0 real, 1 false | `SELECT * FROM scrub_event`. The one row was a false positive: KF-4 slipped inside its window on 2026-12-19 and launched the same morning. The rule now checks the window end |
 | Weather rows stored | 1968 | `SELECT count(*) FROM weather_obs`: 48 forecast hours for the Cape per hourly Open-Meteo poll |
-| Brier score vs 45th WS PoV | Not measured yet | Phase 3 |
+| Brier score vs 45th WS PoV | 0.042 vs 0.082 (lower is better) | Measured 2026-12-19 with `python -m training.evaluate`: 212 Florida attempts from 2024 to 2026, 11 weather scrubs, each quarter predicted from older launches only. The model recalibrates the official PoV, it does not replace it. See Weather scrub model below |
 | Ungrounded number rate before/after grounding check | Not measured yet | Phase 5 |
 | Eval tool-selection accuracy | Not measured yet | Phase 5 |
 | Alert latency | Not measured yet | Phase 6 |
@@ -33,3 +33,73 @@ Parse success rate:
 ```sql
 SELECT parse_status, count(*) FROM weather_forecast GROUP BY parse_status;
 ```
+
+## Weather scrub model
+
+Measured 2026-12-19 on the dataset in [DATA_REPORT.md](DATA_REPORT.md), from `model-service`:
+
+```sh
+python -m training.evaluate
+python -m training.train
+python -m training.plots
+```
+
+**Short version:** the official Probability of Violation (PoV) ranks launches well but runs far too high when read as the chance of a weather scrub. Recalibrating it on past launches cuts the Brier score from 0.082 to 0.042. Adding our own weather inputs did not help once they were as old as the official forecast, so the served model does not use them.
+
+This is not a claim of better weather forecasting. The model's only input is the official forecast, and PoV was not built to be a scrub chance: it is the chance of breaking a launch weather rule, and a launch can wait inside its window for the weather to clear.
+
+### How it was tested
+
+- 212 Florida attempts from 2024-01-30 to 2026-12-04 that have an official forecast and both kinds of model weather. 11 were weather scrubs
+- Each quarter is predicted by a model fit only on attempts from before that quarter
+- Intervals are 95%, from 10,000 resamples of whole launches
+- Inputs, settings and the rule for keeping weather were fixed before any score was seen. The weather inputs were picked after looking at medians over the whole dataset, test years included, which slightly favors the weather models
+- The official PoV comes from Launch Library 2 comments, see the gaps in [DATA_MODEL.md](DATA_MODEL.md)
+
+| Model | Brier | Log loss | AUC | Brier difference from the official PoV (95%) |
+|---|---|---|---|---|
+| Official PoV as is | 0.082 | 0.281 | 0.91 | |
+| Always the past scrub rate | 0.050 | 0.207 | 0.41 | -0.033 (-0.060 to -0.004) |
+| **Official PoV, recalibrated (served)** | **0.042** | **0.148** | **0.90** | **-0.040 (-0.063 to -0.017)** |
+| Official PoV + weather, scored on day ahead forecasts | 0.043 | 0.151 | 0.90 | -0.039 (-0.057 to -0.020) |
+| Official PoV + same day weather | 0.035 | 0.117 | 0.96 | -0.047 (-0.066 to -0.028) |
+| Official PoV + same day weather, sigmoid calibration | 0.039 | 0.130 | 0.95 | -0.043 (-0.065 to -0.022) |
+| Same day weather only | 0.039 | 0.133 | 0.94 | -0.043 (-0.065 to -0.022) |
+
+![Brier score per model](images/brier.png)
+
+### What it says
+
+- **Recalibration is the gain.** It also beats always guessing the past scrub rate by 0.008 (0.000 to 0.018), so the official forecast carries real information
+- **Weather has not earned a place.** With same day weather the score is 0.007 better than recalibration alone, but the interval runs from 0.018 better to 0.005 worse, and that weather is newer than the official forecast. With day ahead weather it is 0.002 worse. That test is a little hard on it, because the model was trained on same day weather
+- **Boosted trees were not tried.** There are 20 weather scrubs with a forecast, too few for XGBoost
+- **PDF only inputs were not used.** Concern flags, cloud tops and liftoff winds exist for two PDFs
+
+![Forecast chance against outcome](images/calibration.png)
+
+| Official PoV | Attempts | Weather scrubs | Average official PoV | Average recalibrated chance |
+|---|---|---|---|---|
+| 0 to 10% | 100 | 0 | 6.7% | 0.7% |
+| Over 10 to 30% | 62 | 1 | 20.4% | 2.9% |
+| Over 30 to 50% | 26 | 5 | 41.3% | 8.0% |
+| Over 50% | 24 | 5 | 66.9% | 23.4% |
+
+The recalibrated chance looks low in the 30 to 50% band (8% against 5 of 26 scrubbed).
+
+### Limits
+
+- 11 scrubs in the test is very few. One more or one fewer would move these numbers
+- Scrubs with an unknown reason are left out. Counting every one of them as weather, the worst case, gives 222 attempts and 21 scrubs: 0.106 for the official PoV and 0.078 recalibrated, a difference of -0.027 (-0.049 to -0.006)
+- The served model is refit on all 349 attempts with a forecast (20 weather scrubs), so it is not the exact model scored above
+- The backup day number covers weather only and treats both days as independent. Bad weather often lasts, so it is likely too hopeful
+
+### Scrubs for other reasons
+
+Share of attempts scrubbed for something other than weather or booster recovery (technical, range and similar), since 2022. Attempts whose reason is unknown are not counted.
+
+| Rocket family | Attempts | Scrubs | Rate |
+|---|---|---|---|
+| Falcon 9 | 395 | 14 | 3.5% |
+| Atlas V | 27 | 6 | 22.2% |
+| Falcon Heavy | 13 | 0 | 0% |
+| All Florida rockets | 459 | 29 | 6.3% |

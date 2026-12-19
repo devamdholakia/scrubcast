@@ -1,0 +1,57 @@
+{
+  "version": "pov-2026-12-19",
+  "slope": 1.1555603640755574,
+  "intercept": -2.0282492357561193,
+  "base_rate": 0.058823529411764705,
+  "attempts": 349,
+  "weather_scrubs": 20,
+  "trained_through": "2026-12-19",
+  "other_scrub_rates": {
+    "Atlas V": {
+      "attempts": 27,
+      "scrubs": 6,
+      "rate": 0.2222222222222222
+    },
+    "Falcon 9": {
+      "attempts": 395,
+      "scrubs": 14,
+      "rate": 0.035443037974683546
+    },
+    "Falcon Heavy": {
+      "attempts": 13,
+      "scrubs": 0,
+      "rate": 0.0
+    },
+    "all": {
+      "attempts": 459,
+      "scrubs": 29,
+      "rate": 0.06318082788671024
+    }
+  },
+  "evaluation": {
+    "attempts": 212,
+    "weather_scrubs": 11,
+    "first": "2024-01-30",
+    "last": "2026-12-04",
+    "official": {
+      "name": "Official PoV as is",
+      "brier": 0.08209905660377359,
+      "log_loss": 0.28087259807231707,
+      "vs_official": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "recalibrated": {
+      "name": "Official PoV, recalibrated",
+      "brier": 0.04174539769820383,
+      "log_loss": 0.1478428921383844,
+      "vs_official": [
+        -0.04035365890556976,
+        -0.06273108946154758,
+        -0.017051687459322982
+      ]
+    }
+  }
+}
