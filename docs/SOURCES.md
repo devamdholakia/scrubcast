@@ -116,3 +116,23 @@ Historical forecast API for backtesting is checked in Phase 2.
 ### Open-Meteo recheck (2026-12-18)
 
 - Same request as the poller (`hourly=temperature_2m,cloud_cover,precipitation_probability,cape,wind_speed_10m,wind_gusts_10m&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=UTC&forecast_days=2`) returned HTTP 200, 2.8 KB, 48 hourly values from the current UTC hour. Saved as `ingestion-service/src/test/resources/open-meteo-forecast.json`
+
+### Past scrubs in LL2 (2026-12-19, Phase 2 investigation)
+
+Checked on the 800 most recent past launches at the two Florida locations (of 1419), from `/launches/previous/?location__ids=12,27&mode=detailed&limit=100`. 100 detailed launches per request works. Counts come from keyword rules plus reading the weather comments, so treat them as close, not exact.
+
+- `updates[]` is the only usable history. LL2 does not keep old NETs. Comments exist for 7 of 31 launches in 2020 and every launch since 2021, none before. Dated weather comments are common from 2022, so the usable range is 2022 onward: 395 launches flown
+- Weather stopped about 48 attempts in that range: about 35 launch site weather, 9 booster or capsule recovery weather, 4 ascent corridor weather. Some are the same weather on consecutive days (4 in September 2022)
+- About 101 more stopped attempts do not name weather, and about 78 of those give no reason at all ("Scrubbed for the day"). They can't be labeled "not weather" without another source
+- Dated forecast comments ("Weather is 55% GO") exist before liftoff for 336 of the 395 flown launches, and in the 4 days before 39 of the 50 weather stops the rules matched (2 of those 50 were false matches). PoV = 100 minus GO. These are timestamped, so they can be used without leaking the outcome
+- The launch level `probability` field is set for 383 of 395, but it is the last value, sometimes edited after liftoff (KF-4). Don't use it as a pre-launch feature
+- That these percentages are the 45th WS forecast is confirmed for one launch only (KF-4: 55% GO on 2026-12-18, PDF said 45% PoV)
+- The 45th WS PoV leaves out booster recovery weather (stated on the PDF), so a recovery weather scrub is not a miss for the official forecast
+
+### Scrub reasons from launch coverage (2026-12-19)
+
+- `model-service/dataset/attempts.py` replaces the rough counts above. It separates a scrub (attempt called off) from a slip (a day or so of delay, often decided days ahead) and drops slips that still flew the same day
+- The 45 scrubs with no stated reason are in `model-service/dataset/scrub_reasons.csv`. Each reason was checked against the text of the linked page, not only the search summary. 25 got a reason: 10 launch site weather, 3 recovery weather, 12 other. 20 stay unknown and must not be used as "not weather" (19 since 2022)
+- Three are marked `likely` because the page infers the reason or sources disagree: Starlink 10-2 on 2024-06-12, Starlink 6-83 on 2025-05-12 and KF-02 on 2025-08-08
+- Known gap: LL2 misses some scrubs. Nusantara Lima was also scrubbed on 2025-09-09 and 2025-09-10 local time per Spaceflight Now, and LL2 has only the first scrub
+- `GET /api-throttle/` returns the current LL2 usage and does not count against the limit

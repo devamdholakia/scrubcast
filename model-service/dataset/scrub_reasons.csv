@@ -1,0 +1,46 @@
+launch_id,stopped_at,mission,reason,confidence,source,note
+23229c2b-abb7-4b94-b624-981a9adc88d2,2022-01-27T22:44:05Z,CSG-2,launch_weather,confirmed,https://aiaa.org/2022/01/28/spacex-scrubs-thursday-falcon-9-launch/,Dismal weather at the Cape
+23229c2b-abb7-4b94-b624-981a9adc88d2,2022-01-30T23:12:09Z,CSG-2,other,confirmed,https://www.space.com/spacex-delays-italian-satellite-launch-wayward-ship,Ship in the hazard area
+f1bcfbf6-d00d-42d7-bc68-82252817a57e,2021-08-03T14:28:17Z,CST-100 Starliner Orbital Flight Test 2 (OFT-2),unknown,,,"Before 2022, not looked up"
+03ee73b8-a553-4575-8dfa-d0da4e7939e9,2022-10-07T22:12:52Z,Galaxy 33 & 34,other,confirmed,https://spaceflightnow.com/2022/10/06/falcon-9-galaxy-33-34-live-coverage/,Additional vehicle checkouts after a helium leak
+bc325945-4bee-4412-84e1-14998b2eba5f,2023-02-27T06:49:35Z,Crew-6,other,confirmed,https://www.nasa.gov/blogs/commercialcrew/2023/02/27/nasa-spacex-look-to-march-2-for-next-available-crew-6-launch-attempt/,Ground system issue with ignition fluid
+25d652f7-7e20-42d5-967e-b8e01305746c,2023-03-08T20:23:05Z,"Good Luck, Have Fun (Maiden Flight)",other,confirmed,https://spaceflightnow.com/2023/03/08/relativity-space-scrubs-first-launch-attempt/,Propellant temperature out of limits
+25d652f7-7e20-42d5-967e-b8e01305746c,2023-03-11T19:42:45Z,"Good Luck, Have Fun (Maiden Flight)",unknown,,,No stated reason found
+8b1067dd-81c6-4bc3-b0f1-45f78963716f,2023-04-29T00:33:46Z,ViaSat-3 F1 (ViaSat-3 Americas) & others,unknown,,,No stated reason found
+8cfa00a5-a72e-48b7-80bd-944664688f59,2023-06-21T05:40:42Z,NROL-68,other,confirmed,https://aiaa.org/2023/06/21/ula-scrubs-first-delta-iv-heavy-launch-sets-new-attempt-for-early-thursday/,Ground system pneumatic valve
+885ceb2a-bdf3-427b-9e98-ecfbd04d4e01,2023-07-14T04:40:55Z,Starlink Group 5-15,unknown,,,No stated reason found
+c407b340-49e6-447a-b872-8441618f0ec7,2023-07-23T02:53:43Z,Starlink Group 6-6,launch_weather,confirmed,https://spaceflightnow.com/tag/starlink-6-6/,Thunderstorms postponed the mission
+72491a20-315d-4aea-b6df-d1202930bd60,2023-07-27T03:08:37Z,EchoStar 24/Jupiter-3,unknown,,,No stated reason found
+839c1427-45db-4b88-ae41-bb666c1dd097,2024-01-14T00:47:11Z,Starlink Group 6-37,unknown,,,No stated reason found
+942a1814-c237-41de-9970-d27bb9630f3b,2024-02-14T04:27:54Z,Nova-C IM-1,other,confirmed,https://www.space.com/spacex-delays-intuitive-machines-im-1-moon-lander-launch,Methane temperature
+0c61bd06-0bd9-40a8-8be3-1d46368ae094,2024-02-25T00:26:58Z,Starlink Group 6-39,unknown,,,No stated reason found
+827fac66-147f-4afc-9489-1b1d736ee989,2024-03-14T01:46:35Z,Starlink Group 6-44,unknown,,,No stated reason found
+345131f6-a96a-45e0-9b83-f11aeec8bab6,2024-05-27T14:47:12Z,Starlink Group 6-60,unknown,,,No stated reason found
+968067d1-8c12-4018-9854-b7b7d4bddc6b,2024-06-01T16:33:21Z,CST-100 Starliner Crewed Flight Test,other,confirmed,https://www.nasa.gov/blogs/commercialcrew/2024/06/01/nasa-boeing-crew-flight-test-launch-scrubs-saturday-2,Ground launch sequencer
+63a205d7-ea27-4fd0-9fb7-f09f744433a3,2024-06-12T20:16:09Z,Starlink Group 10-2,launch_weather,likely,https://mynews13.com/fl/orlando/space/2024/06/12/spacex-starlink-10-2,"News 13 says poor weather, Spaceflight Now says SpaceX gave no reason. Forecast was 5% GO"
+63a205d7-ea27-4fd0-9fb7-f09f744433a3,2024-06-14T00:23:28Z,Starlink Group 10-2,launch_weather,confirmed,https://spaceflightnow.com/2024/06/13/live-coverage-spacex-to-launch-22-starlink-satellites-on-falcon-9-flight-from-cape-canaveral-2/,Persistently poor weather
+63a205d7-ea27-4fd0-9fb7-f09f744433a3,2024-06-14T21:32:16Z,Starlink Group 10-2,other,confirmed,https://spaceflightnow.com/2024/06/13/live-coverage-spacex-to-launch-22-starlink-satellites-on-falcon-9-flight-from-cape-canaveral-2/,Abort at engine ignition
+34aa9340-c97e-4609-a872-e2adc8d9de13,2024-08-11T15:01:08Z,Starlink Group 10-7,unknown,,,No stated reason found
+beb6bfff-c584-42d9-9fea-e3e82a5fd32a,2024-10-23T00:23:00Z,Starlink Group 6-61,recovery_weather,confirmed,https://spaceflightnow.com/2024/10/21/live-coverage-spacex-to-launch-starlink-satellites-on-falcon-9-rocket-from-cape-canaveral-4/,Poor booster recovery weather
+507a6df7-1c52-464a-a003-19aad7f6113e,2024-11-07T00:11:00Z,Starlink Group 6-77,unknown,,,No stated reason found
+ce986507-bfc1-43fb-953d-3f30e7c5f48f,2024-11-11T00:02:00Z,Starlink Group 6-69,recovery_weather,confirmed,https://www.space.com/spacex-starlink-launch-group-6-69/amp/,Unfavorable recovery weather per SpaceX
+33bf462e-796f-441c-bc36-206ba52bb90e,2024-12-21T05:04:00Z,Astranis: From One to Many (4x Astranis MicroGEO),other,confirmed,https://spaceflightnow.com/2024/12/20/live-coverage-spacex-to-launch-4-astranis-microgeo-satellites-on-falcon-9-rocket-from-cape-canaveral/,Abort during engine ignition
+58e080d1-90cd-42ac-8152-9f56fc580f8d,2024-12-29T23:20:00Z,Starlink Group 12-6,unknown,,,No stated reason found
+91bfaa47-76d6-4111-9830-d6c6c46c4dab,2025-01-13T08:06:00Z,Maiden Flight,other,confirmed,https://spacepolicyonline.com/news/its-a-scrub-for-the-inaugural-flight-of-blue-origins-new-glenn/,Vehicle subsystem issue
+028d5699-11ea-4309-9266-5f9c2372219f,2025-02-03T05:17:00Z,Starlink Group 12-3,unknown,,,No stated reason found
+ce4b7780-7875-41c8-9ab1-c731eb5c7623,2025-02-26T05:16:00Z,Starlink Group 12-13,unknown,,,No stated reason found
+cfe2177c-6ff0-4ccb-95d5-c8be3510ea65,2025-04-11T04:59:00Z,Starlink Group 12-17,unknown,,,No stated reason found
+cfe2177c-6ff0-4ccb-95d5-c8be3510ea65,2025-04-12T04:53:00Z,Starlink Group 12-17,unknown,,,No stated reason found
+fac9159b-5960-464b-bc04-9879d30bb3cd,2025-04-10T00:47:00Z,Amazon Leo (KA-01),launch_weather,confirmed,https://spaceflightnow.com/2025/04/09/live-coverage-ula-to-launch-27-amazon-project-kuiper-satellites-on-atlas-5-rocket-from-cape-canaveral/,Offshore thunderstorms
+1166593d-ea03-42eb-b44d-80d7bd09c39a,2025-05-12T05:45:00Z,Starlink Group 6-83,launch_weather,likely,https://spaceflightnow.com/2025/05/11/live-coverage-28-starlink-satellites-to-launch-on-falcon-9-booster-making-record-breaking-28th-flight/,"Weather appeared to be the limiting factor, SpaceX gave no reason"
+38782ad8-6826-4594-bcca-ddcee8ff25e4,2025-05-20T04:03:00Z,Starlink Group 12-15,unknown,,,No stated reason found
+5221eb56-ccb1-498c-a757-89e34cc099d7,2025-07-21T21:33:00Z,O3b mPower 9-10,unknown,,,No stated reason found
+594ae0c5-2039-4a1a-a6be-7b0940b2ed2c,2025-08-07T13:51:00Z,Amazon Leo (KF-02),other,confirmed,https://satnews.com/2025/08/07/spacexs-delivery-of-amazons-projectkuiper-launch-scrubbed-and-is-now-on-friday/,Additional vehicle checkouts
+594ae0c5-2039-4a1a-a6be-7b0940b2ed2c,2025-08-08T10:44:00Z,Amazon Leo (KF-02),other,likely,https://spaceflightnow.com/2025/08/06/live-coverage-spacex-to-launch-24-amazon-project-kuiper-satellites-on-falcon-9-rocket-from-cape-canaveral,Rocket lowered for work on the vehicle before the attempt
+84a2a107-1e44-4994-ad9f-430ee81a741a,2025-09-09T01:14:00Z,Nusantara Lima,launch_weather,confirmed,https://spaceflightnow.com/2025/09/08/live-coverage-spacex-to-launch-indonesian-communications-satellite-from-cape-canaveral/,Poor weather at the pad two nights in a row
+29e88f09-8897-4014-afa0-087ca70de9bd,2025-11-08T12:10:00Z,Starlink Group 10-51,recovery_weather,confirmed,https://spaceflightnow.com/2025/11/07/live-coverage-spacex-to-launch-29-starlink-satellites-on-falcon-9-rocket-from-nasas-kennedy-space-center/,Poor booster recovery weather
+c1fb73cf-ad9a-4305-bd11-d61fff369afe,2025-12-07T23:58:00Z,Starlink Group 6-92,launch_weather,confirmed,https://spaceflightnow.com/tag/starlink-6-92/,Weather scrub on Sunday
+e60aa241-1f2c-4459-ba94-2f576c3e5632,2026-05-12T20:21:00Z,Dragon CRS-2 SpX-34,launch_weather,confirmed,https://spaceflightnow.com/2026/05/12/live-coverage-nasa-spacex-to-launch-34th-cargo-dragon-mission-to-the-space-station/,Poor weather two attempts in a row
+cfff5e89-af2e-46b1-9446-7b0f18de4ef7,2026-06-03T11:25:00Z,Starlink Group 10-43,launch_weather,confirmed,https://spaceflightnow.com/2026/06/03/live-coverage-spacex-to-launch-29-starlink-satellites-on-falcon-9-rocket-from-cape-canaveral-15/,Poor weather
+36ab6924-bb36-416a-b71d-cda9e88004be,2026-08-10T14:14:00Z,Starlink Group 10-19,unknown,,,No stated reason found
+bbdc4d47-1de3-428e-9fe1-bbf45d9b1e04,2026-08-20T15:49:00Z,Starlink Group 10-39,unknown,,,No stated reason found

@@ -55,6 +55,11 @@ Last updated 2026-12-06.
 - Owner: create a Discord webhook and add DISCORD_WEBHOOK_URL to /opt/scrubcast/.env on the box, then rerun deploy.sh
 - Remeasure docs/RESULTS.md at the end of the AWS window
 
+**Phase 2, started 2026-12-19**
+- model-service/dataset/backfill.py (resumable LL2 download into data/raw/ll2, git ignored), attempts.py (attempts with reasons from editor comments), scrub_reasons.csv (reviewed reasons with source links, owner to review)
+- Label decided by the owner: weather scrub = launch site weather only. Recovery and ascent weather are separate, unknown reasons stay out of training
+- Next: hourly weather per attempt from Open-Meteo, Parquet export, docs/DATA_MODEL.md, data report and the US-wide report
+
 ## Decisions and findings to remember
 
 - **LL2:** v2.3.0, 15 requests/hour free on prod and on lldev. lldev data is stale, schema checks only. Florida = location__ids 12 (CCSFS) and 27 (KSC). No ETag or Last-Modified, so no conditional requests. Detailed mode is about 38 KB per launch, so the poller asks only for launches with NET within 30 days. Every manual curl spends from the same 15/hour budget the poller uses

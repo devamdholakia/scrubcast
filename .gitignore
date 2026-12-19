@@ -30,3 +30,6 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Downloaded source data, rebuilt by the backfill
+/data/
