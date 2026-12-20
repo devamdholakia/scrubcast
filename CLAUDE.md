@@ -50,7 +50,7 @@ Last updated 2026-12-06.
 - Tests: 69 Java in ingestion-service, 36 Java in agent-service, 8 pytest for scripts, 59 pytest for model-service
 
 **Phase 1 still open**
-- 48 h unattended run, through the KF-4 launch on 2026-12-19. Then the Phase 1 review with the owner before Phase 2
+- Done 2026-12-20: ran unattended from Dec 17 through KF-4, ingestion container up 2 days before the deploy
 - Parser tests on 5+ real PDFs (2 so far: KF-4 L-2 and L-1). Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest
 - Owner: create a Discord webhook and add DISCORD_WEBHOOK_URL to /opt/scrubcast/.env on the box, then rerun deploy.sh
 - Remeasure docs/RESULTS.md at the end of the AWS window
@@ -85,7 +85,7 @@ Last updated 2026-12-06.
 - **45th WS site blocks automated clients** with an AWS WAF JavaScript challenge (HTTP 202, `x-amzn-waf-action: challenge`). Decision: do not bypass it (no spoofed user agents, no headless challenge solving, no indirect fetching). Claude Code's permission check also denied probing it and querying the Internet Archive for it
 - **How forecasts get in instead:** the owner downloads PDFs in their own browser (prompt below), then the import command archives them. PDF URLs look like `/assets/LaunchForecasts/Falcon%209%20CRS-33%20L-1%20Forecast%20-%2024%20Aug%20Launch.pdf`. Forecasts start about 5 days before a launch
 - **Backup forecast signal:** LL2 `probability` is stored in every snapshot, but only gets filled in about a day before launch (KF-4: 55 on Dec 18, 70 after liftoff). Use pre-launch snapshots only
-- **KF-4 (LF-04) launched 2026-12-19 11:18 UTC**, 2 h 25 min late but inside its window, no scrub. PoV was 45% at L-2 and L-1. It exposed a false scrub in ScrubRule, fixed the same day by checking the window end. After the fix is deployed, confirm scrub_event is empty
+- **KF-4 (LF-04) launched 2026-12-19 11:18 UTC**, 2 h 25 min late but inside its window, no scrub. PoV was 45% at L-2 and L-1. It exposed a false scrub in ScrubRule, fixed the same day by checking the window end. Deployed 2026-12-20 (1500be1): the KF-4 row was removed on startup. Left: Starlink 15-21 (VSFB, Dec 20 to 23, UNKNOWN) and Starship Flight 16 (Dec 20 to 21, TECHNICAL)
 - **scripts/fetch_45ws_forecasts.py:** plain-requests fetcher, blocked by the WAF challenge on 2026-12-06. The owner deleted it
 - **Next Florida launch** as of 2026-12-14: Falcon 9 Amazon Leo (LF-04), NET 2026-12-19 08:53 UTC, status Go. Forecast PDFs should appear from about Dec 14. Then Globalstar and USSF-31 around Dec 31 (placeholder NETs)
 - **Timeline slip:** Phase 1 deploy target was Dec 12 and was missed. As of Dec 14 Terraform, Grafana, the PDF import and deploy are still open
@@ -153,4 +153,4 @@ Thanks,
 - Tests: `./gradlew test` in each Java service, `.venv/Scripts/python -m pytest` in model-service (venv recreated after the move)
 - System Python has no requests or bs4. Use a venv
 - Local poller can also run as a container that restarts with Docker Desktop: `scrubcast-local-ingestion` (image scrubcast/ingestion-service:test) on the scrubcast_default network, pointed at LocalStack
-- AWS: account owner's IAM user dev-admin, CLI via `aws login`, region us-east-1, budget $20/month with alerts, no access keys anywhere. Prod box is reached only through SSM Session Manager
+- AWS: account owner's IAM user dev-admin, region us-east-1, budget $20/month with alerts. Since 2026-12-20 the CLI uses an access key in profile `scrubcast` (owner decision, `aws login` stopped working): use `AWS_PROFILE=scrubcast`, delete the key at shutdown. Prod box is reached only through SSM Session Manager
