@@ -229,13 +229,13 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 5: Evals (January)
 
-- [ ] `evals/questions.yaml`: 50+ questions with expected tool calls and checkable facts (frozen against a DB snapshot so answers are stable)
+- [x] `evals/questions.yaml`: 50+ questions with expected tool calls and checkable facts (frozen against a DB snapshot so answers are stable)
   - factual ("What was the PoV for launch X?")
   - comparison ("Which pad scrubs more for weather?")
   - reasoning ("Why is tonight riskier than tomorrow?")
   - trick questions (launch doesn't exist, question needs data we don't have)
-- [ ] Runner reports: correct tool selection rate, factual accuracy, ungrounded number rate, refusal correctness, p95 latency, cost per answer
-- [ ] Run in CI on demand (manual workflow), save results history in `evals/results/`
+- [x] Runner reports: correct tool selection rate, factual accuracy, ungrounded number rate, refusal correctness, p95 latency, cost per answer
+- [x] Run in CI on demand (manual workflow), save results history in `evals/results/`
 - [ ] Record before/after numbers for the grounding check in `docs/RESULTS.md`
 
 **Done when:** one command produces an eval report and the grounding check's impact is measured.

@@ -86,6 +86,8 @@ management:
         enabled: false
 
 scrubcast:
+  # An ISO time such as 2026-12-18T20:00:00Z freezes the clock, for evals
+  fixed-time: ${FIXED_TIME:}
   llm:
     enabled: ${LLM_ENABLED:false}
     model: ${LLM_MODEL:claude-haiku-5-5}
@@ -93,6 +95,7 @@ scrubcast:
     input-price: ${LLM_INPUT_PRICE:0.10}
     output-price: ${LLM_OUTPUT_PRICE:0.50}
     daily-budget-usd: ${LLM_DAILY_BUDGET_USD:0.25}
+    cache: ${LLM_CACHE:true}
   model-service:
     base-url: ${MODEL_SERVICE_URL:http://localhost:8000}
   jobs:

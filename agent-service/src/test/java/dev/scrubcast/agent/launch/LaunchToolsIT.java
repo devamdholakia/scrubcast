@@ -110,6 +110,8 @@ class LaunchToolsIT extends IntegrationTest {
         attempt("2026-01-05", "Launch Complex 39A", "Falcon Heavy", "scrub", "other");
 
         var pad40 = tools.getLaunchHistory(null, "SLC-40", 2);
+        // Flown plus weather scrub, the unknown scrub and the delay don't count
+        assertThat(pad40.attempts()).isEqualTo(2);
         assertThat(pad40.launchesFlown()).isEqualTo(1);
         assertThat(pad40.weatherScrubs()).isEqualTo(1);
         assertThat(pad40.scrubsWithUnknownReason()).isEqualTo(1);

@@ -68,6 +68,13 @@ Last updated 2026-12-06.
 - Say "recalibrates the official forecast", never "beats the forecasters"
 - app: POST /predict (rocket, pov_pct, backup_pov_pct), GET /model/info. Each prediction is logged with its model version. No prediction table yet
 
+**Phase 5, built 2026-12-20, no paid run yet**
+- evals/: questions.yaml (55: 23 factual, 9 comparison, 11 reasoning, 12 trick), run.py, scoring.py, services.py, build_snapshot.sh. One run gives the grounding rate before (first draft) and after (final answer)
+- Snapshot evals/snapshot/scrubcast-20261218T20Z.dump: AWS backup of Dec 20 cut back to 2026-12-18T20:00Z (night before LF-04), plus the 543 attempts and search passages. Expected facts belong to it
+- Agent: FIXED_TIME freezes the clock, LLM_CACHE=false turns the answer cache off, getLaunchHistory returns attempts (the Atlas V "2 of 19" mistake)
+- Free check through Claude Code on the owner's plan, not a result: 53 of 55 passed, then one pattern was fixed. The other failure is real: getLaunchHistory can't look up a launch by name (Cygnus NG-25)
+- Needs: LLM_API_KEY in .env, then `python evals/run.py`, then record the numbers in docs/RESULTS.md. CI job .github/workflows/evals.yml needs the repo secret LLM_API_KEY
+
 **Phase 4, built 2026-12-20, not yet tried with a real LLM**
 - agent-service on Spring Boot 4.2.1 and Spring AI 2.1.1 (ingestion stays on 3.5). Packages: launch (tools, queries, model client), llm (TrackedChatModel: cache, daily budget, retry, breaker, llm_call row), chat (ChatService, GroundingCheck, SSE), knowledge (local embeddings, doc_chunk), forecast (discussion to JSON)
 - Migration V6 is in ingestion-service, which owns every migration. Agent tests run those files

@@ -1,0 +1,47 @@
+name: Evals
+
+# Runs only when started by hand, because every run makes paid LLM calls.
+# Needs the repository secret LLM_API_KEY
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Comma separated question ids, empty for all
+        required: false
+      budget:
+        description: Dollars the run may spend
+        required: false
+        default: "1.00"
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            model-service/requirements.txt
+            evals/requirements.txt
+      - run: pip install -r model-service/requirements.txt -r evals/requirements.txt
+      - run: cp .env.example .env
+      - run: docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres
+      - name: Run evals
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          BUDGET: ${{ inputs.budget }}
+          ONLY: ${{ inputs.only }}
+        run: python evals/run.py --budget "$BUDGET" ${ONLY:+--only "$ONLY"}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/

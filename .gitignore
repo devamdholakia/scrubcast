@@ -33,3 +33,6 @@ Thumbs.db
 
 # Downloaded source data, rebuilt by the backfill
 /data/
+
+# Eval service logs
+evals/results/logs/

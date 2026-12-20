@@ -58,7 +58,7 @@ public class LaunchTools {
     public record Attempt(String name, String rocket, String pad, String when, String outcome,
             Integer officialViolationChancePercent) {}
 
-    public record History(String filter, int launchesFlown, int weatherScrubs, int otherScrubs,
+    public record History(String filter, int attempts, int launchesFlown, int weatherScrubs, int otherScrubs,
             int scrubsWithUnknownReason, int delaysOfADayOrSo, BigDecimal weatherScrubPercentOfAttempts,
             List<Attempt> recentAttempts, String note) {}
 
@@ -146,10 +146,11 @@ public class LaunchTools {
         int attempts = c.flown() + c.weatherScrubs() + c.otherScrubs();
         var recent = launches.recentAttempts(rocketFilter, padFilter, limit == null ? 5 : Math.clamp(limit, 1, 20));
         return new History((rocketFilter == null ? "all rockets" : rocketFilter) + ", " + (blankToNull(pad) == null ? "all pads" : pad),
-                c.flown(), c.weatherScrubs(), c.otherScrubs(), c.unknownScrubs(), c.delays(),
+                attempts, c.flown(), c.weatherScrubs(), c.otherScrubs(), c.unknownScrubs(), c.delays(),
                 attempts == 0 ? null : percent((double) c.weatherScrubs() / attempts),
                 recent.stream().map(LaunchTools::attempt).toList(),
-                "Florida only, since 2022, from Launch Library 2 comments. Some scrubs are missing there.");
+                "Florida only, since 2022, from Launch Library 2 comments. Some scrubs are missing there. "
+                        + "attempts counts launches flown plus scrubs with a known reason, the base of the percentage.");
     }
 
     private static Attempt attempt(AttemptRow a) {

@@ -12,7 +12,7 @@ See [PLAN.md](PLAN.md) for the full plan and phases.
 | `agent-service/` | Spring Boot: Spring AI agent, RAG, MCP server, alerts |
 | `model-service/` | FastAPI: features, training, `/predict` |
 | `web/` | Vite + React single page |
-| `evals/` | Eval question set and runner |
+| `evals/` | 55 eval questions on frozen data and the runner, see [evals/README.md](evals/README.md) |
 | `infra/` | docker-compose and LocalStack init |
 | `docs/` | Sources, data model, results |
 

@@ -10,6 +10,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
@@ -49,7 +50,7 @@ public class TrackedChatModel implements ChatModel {
     @Override
     public ChatResponse call(Prompt prompt) {
         var hash = hash(prompt);
-        var cached = calls.cached(hash);
+        var cached = properties.cache() ? calls.cached(hash) : Optional.<String>empty();
         if (cached.isPresent()) {
             record(hash, Duration.ZERO, 0, 0, "CACHED", null);
             return new ChatResponse(List.of(new Generation(new AssistantMessage(cached.get()))));
