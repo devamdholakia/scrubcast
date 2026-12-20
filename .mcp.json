@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "scrubcast": {
+      "type": "http",
+      "url": "http://localhost:8082/mcp"
+    }
+  }
+}
