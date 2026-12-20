@@ -203,25 +203,27 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 4: AI agent (Spring AI, by Jan 2)
 
-- [ ] Check the current Spring AI version, its tool-calling API and MCP server starter before writing code
-- [ ] LLM provider configurable (Anthropic or OpenAI) through env vars
-- [ ] Tools (each one a small, tested Java method):
+- [x] Check the current Spring AI version, its tool-calling API and MCP server starter before writing code
+- [x] LLM provider configurable (Anthropic or OpenAI) through env vars
+- [x] Tools (each one a small, tested Java method):
   - `getUpcomingLaunches(days)`
   - `getLaunch(launchId)`
   - `getScrubPrediction(launchId)` calls model-service
   - `getOfficialForecast(launchId)` latest parsed 45th WS forecast
   - `getLaunchHistory(rocket, pad, limit)` with scrub counts
-- [ ] **Structured outputs**: LLM reads each forecast's discussion text and extracts JSON (risk factors, timing in window, trend vs previous forecast). Uses a cheap model, set through env vars. Stored and fed as model features
-- [ ] **LLM reliability**, for every LLM call:
+- [x] **Structured outputs**: LLM reads each forecast's discussion text and extracts JSON (risk factors, timing in window, trend vs previous forecast). Uses a cheap model, set through env vars. Stored in `forecast_insight` and shown to the agent. Not a model feature yet, only two forecasts exist
+- [x] **LLM reliability**, for every LLM call:
   - validate structured output against a JSON schema, retry once on invalid output, then mark it failed
   - cache responses by a hash of model + prompt + input in `llm_call`
   - log latency, tokens and cost per call (Micrometer + Langfuse)
   - Resilience4j retry and circuit breaker; when the LLM API fails, fall back to a plain template answer built from tool results
-- [ ] **RAG**: chunk and embed forecast discussions, launch summaries and the public launch weather rules into `doc_chunk` (pgvector). Retrieval tool `searchLaunchKnowledge(query)`. Answers cite sources
-- [ ] **Grounding check**: after each answer, verify every number in the response appears in a tool result from that turn. If not, regenerate once, then flag it
-- [ ] `POST /chat` streaming endpoint (SSE)
-- [ ] **MCP server**: expose the same tools through Spring AI's MCP server so Claude Desktop can use them. Document setup in README
-- [ ] **Tracing**: Langfuse self-hosted in docker-compose for LLM traces (prompts, tokens, latency, cost per agent turn and tool call). OpenTelemetry for service spans
+- [x] **RAG**: chunk and embed forecast discussions, launch summaries and the public launch weather rules into `doc_chunk` (pgvector). Retrieval tool `searchLaunchKnowledge(query)`. Answers cite sources
+- [x] **Grounding check**: after each answer, verify every number in the response appears in a tool result from that turn. If not, regenerate once, then flag it
+- [x] `POST /chat` streaming endpoint (SSE). Tool progress streams live, the answer arrives in one piece after the grounding check
+- [x] **MCP server**: expose the same tools through Spring AI's MCP server so Claude Desktop can use them. Document setup in README
+- [ ] (OpenTelemetry export built and checked against a test receiver 2026-12-20. Open: try it with a real Langfuse, which asks for 16 GB of memory) **Tracing**: Langfuse self-hosted in docker-compose for LLM traces (prompts, tokens, latency, cost per agent turn and tool call). OpenTelemetry for service spans
+
+- [ ] First real LLM answers, once the owner adds an API key
 
 **Done when:** I can ask "Will tonight's launch go, and why?" and get a grounded, cited answer, both through the API and Claude Desktop.
 

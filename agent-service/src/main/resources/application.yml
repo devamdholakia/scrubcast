@@ -1,12 +1,100 @@
 spring:
   application:
     name: agent-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:scrubcast}
+    username: ${POSTGRES_USER:scrubcast}
+    password: ${POSTGRES_PASSWORD:scrubcast}
+  ai:
+    model:
+      # anthropic or openai
+      chat: ${LLM_PROVIDER:anthropic}
+      embedding: transformers
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    anthropic:
+      api-key: ${LLM_API_KEY:not-set}
+      # Retries happen once, in TrackedChatModel
+      max-retries: 0
+      chat:
+        model: ${scrubcast.llm.model}
+        max-tokens: 2000
+    openai:
+      api-key: ${LLM_API_KEY:not-set}
+      max-retries: 0
+      chat:
+        model: ${scrubcast.llm.model}
+        max-completion-tokens: 2000
+    embedding:
+      transformer:
+        cache:
+          # Otherwise the 80 MB model is downloaded again on every start
+          directory: ${EMBEDDING_CACHE:${user.home}/.cache/scrubcast-embeddings}
+    tools:
+      observations:
+        # Launch data is public, so tool calls can be shown in traces
+        include-content: true
+      limits:
+        max-total-tool-calls: 12
+        on-limit-exceeded: RETURN_ERROR_RESPONSE
+    mcp:
+      server:
+        name: scrubcast
+        version: 0.1.0
+        protocol: STREAMABLE
+        instructions: Launch schedules, official weather forecasts and weather scrub chances for US rocket launches
 
 server:
   port: ${AGENT_PORT:8082}
+  # No login on /chat or /mcp, so only this machine can reach them unless this is changed
+  address: ${AGENT_BIND:127.0.0.1}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: agent-service
+  # Traces go to Langfuse, or anything else that takes OTLP over HTTP
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      otlp:
+        enabled: ${TRACING_ENABLED:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:3000/api/public/otel/v1/traces}
+          headers:
+            Authorization: Bearer ${LANGFUSE_SECRET_KEY:}
+            langfuse-project-id: ${LANGFUSE_PROJECT_ID:}
+            x-langfuse-ingestion-version: "4"
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+scrubcast:
+  llm:
+    enabled: ${LLM_ENABLED:false}
+    model: ${LLM_MODEL:claude-haiku-5-5}
+    # Dollars per million tokens, the same for claude-haiku-5-5 and gpt-6-luna on 2026-12-19
+    input-price: ${LLM_INPUT_PRICE:0.10}
+    output-price: ${LLM_OUTPUT_PRICE:0.50}
+    daily-budget-usd: ${LLM_DAILY_BUDGET_USD:0.25}
+  model-service:
+    base-url: ${MODEL_SERVICE_URL:http://localhost:8000}
+  jobs:
+    forecast-insight: 5m
+    knowledge-index: 1h

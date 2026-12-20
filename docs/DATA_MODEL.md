@@ -14,6 +14,10 @@ Exact columns are in the Flyway migrations under `ingestion-service/src/main/res
 | `scrub_event` | Scrub found by comparing snapshots. Can be rebuilt any time |
 | `weather_obs` | Poll and forecast hour from Open-Meteo |
 | `shedlock` | Scheduled job lock |
+| `launch_attempt` | Past Florida attempt from the dataset below, loaded with `python -m dataset.load` |
+| `forecast_insight` | Forecast discussion the LLM has read, as JSON |
+| `llm_call` | LLM call with tokens, cost and latency. Also the response cache |
+| `doc_chunk` | Searchable passage with its embedding |
 
 ## Rebuilding the dataset
 
@@ -23,6 +27,7 @@ From `model-service`, with the dev requirements installed:
 python -m dataset.backfill   # past US launches from Launch Library 2, rerun until it says complete
 python -m dataset.weather    # hourly Cape weather from Open-Meteo
 python -m dataset.report     # writes data/florida_attempts.parquet and docs/DATA_REPORT.md
+python -m dataset.load       # copies the attempts into Postgres for the agent
 ```
 
 Downloads go to `data/`, which is not in git.

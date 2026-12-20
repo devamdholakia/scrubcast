@@ -35,7 +35,7 @@ class LaunchIngestionIT extends IntegrationTest {
 
     @BeforeEach
     void reset() throws IOException {
-        jdbc.sql("TRUNCATE scrub_event, weather_forecast, launch_snapshot, launch").update();
+        jdbc.sql("TRUNCATE scrub_event, forecast_insight, weather_forecast, launch_snapshot, launch").update();
         redis.delete(redis.keys("scrubcast:*"));
         while (consumer.drain(0) > 0) {
             // empty the queue left over from other tests

@@ -26,7 +26,7 @@ class ForecastPdfIT extends IntegrationTest {
 
     @BeforeEach
     void reset() {
-        jdbc.sql("TRUNCATE weather_forecast").update();
+        jdbc.sql("TRUNCATE forecast_insight, weather_forecast").update();
         while (consumer.drain(0) > 0) {
             // empty anything left by other tests
         }

@@ -150,3 +150,23 @@ Checked with real requests for the Cape point, 2022-01-01 to 2026-12-18. No key 
 
 - Five years in one request took 52 s, so `dataset/weather.py` asks for one year at a time, three at once (41 s for all 8 files)
 - `precipitation_probability` was left out because it misses more than two of the five years
+
+## LLM and agent libraries (2026-12-19)
+
+| Model | Input | Cached input | Output | Source |
+|---|---|---|---|---|
+| `claude-haiku-5-5` | $0.10 | $0.01 | $0.50 | platform.claude.com pricing page, prompts up to 100K tokens |
+| `gpt-6-luna` | $0.10 | $0.01 | $0.50 | developers.openai.com pricing page |
+
+- Prices are per million tokens. They are the cheapest current model of each provider and cost the same, so price didn't decide it. Haiku is the default because `gpt-6-luna` only takes tools on Chat Completions (what Spring AI uses) with reasoning off
+- The Claude API has no free tier, the smallest credit purchase is $5. Claude Max, Ultra and Team plans include some monthly API credits
+- Haiku 5.5 rejects `temperature`. Spring AI 2.1 no longer sends it
+- Spring AI 2.1.1 needs Spring Boot 4.2, so agent-service runs on 4.2.1 while ingestion-service stays on 3.5
+- MCP server: `spring-ai-starter-mcp-server-webmvc` with `protocol: STREAMABLE`, endpoint `/mcp`, no login by default
+- Embeddings: `all-MiniLM-L6-v2` through `spring-ai-starter-model-transformers`, 384 dimensions, runs locally. Downloads the model and PyTorch libraries on first use
+- Langfuse takes OTLP over HTTP at `/api/public/otel/v1/traces` with `Authorization: Bearer <secret key>` and `langfuse-project-id`. Its self-hosting page asks for 4 cores and 16 GiB
+
+### Launch weather rules
+
+- NASA fact sheet FS-2020-05-568-KSC, Falcon 9 Crew Dragon Launch Weather Criteria: https://www.nasa.gov/wp-content/uploads/2021/07/falcon9_crewdragon_launch_weather_criteria_fact_sheet.pdf (HTTP 200, one page). Rewritten in `agent-service/src/main/resources/knowledge/launch-weather-rules.md`
+- A web search also listed older 45th WS forecast PDFs on `www.patrick.spaceforce.mil/Portals/14/`. Not opened or downloaded, the owner has to decide

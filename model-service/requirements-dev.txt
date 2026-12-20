@@ -2,6 +2,7 @@
 pyarrow==26.0.1
 # Windows has no time zone data of its own
 tzdata==2026.6
+pg8000==1.31.8
 scikit-learn==1.10.0
 matplotlib==3.11.2
 pytest==9.2.0

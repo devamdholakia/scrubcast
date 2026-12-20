@@ -47,7 +47,7 @@ Last updated 2026-12-06.
 - WeatherPoller: Open-Meteo hourly for the Cape, 48 forecast hours per poll -> weather-obs -> weather_obs
 - Alerter: Discord webhook (DISCORD_WEBHOOK_URL, logs only when unset), once per key per hour via Redis, on LL2 and Open-Meteo poll failures, parse PARTIAL/FAILED, S3 fetch failures and DLQ messages
 - docs/RESULTS.md has the Resume metrics section with measured numbers
-- Tests: 69 Java in ingestion-service, 8 pytest for scripts, 58 pytest for model-service
+- Tests: 69 Java in ingestion-service, 36 Java in agent-service, 8 pytest for scripts, 59 pytest for model-service
 
 **Phase 1 still open**
 - 48 h unattended run, through the KF-4 launch on 2026-12-19. Then the Phase 1 review with the owner before Phase 2
@@ -62,11 +62,20 @@ Last updated 2026-12-06.
 - Slips have no known attempt hour, so they stay in the table with an empty label
 - Phase 3: say which weather a model used. same_day_* is newer than the official forecast, day_ahead_* is fairer but starts 2024-01-19. Never use the comment column as a feature
 
-**Phase 3, built 2026-12-19, waiting for the owner's review**
+**Phase 3, done 2026-12-19**
 - model-service/training: features.py, evaluate.py (quarterly walk forward from 2024, bootstrap intervals), train.py (writes app/models/pov-<date>.json, commit it), plots.py (docs/images)
 - Served model = logistic regression on the PoV log odds only. Brier 0.042 vs 0.082 for the raw PoV on 212 attempts with 11 scrubs. Weather inputs did not help with day ahead forecasts, so they were left out by a rule fixed before scoring
 - Say "recalibrates the official forecast", never "beats the forecasters"
-- app: POST /predict (rocket, pov_pct, backup_pov_pct), GET /model/info. Each prediction is logged with its model version. No prediction table yet, nothing calls the service until Phase 4
+- app: POST /predict (rocket, pov_pct, backup_pov_pct), GET /model/info. Each prediction is logged with its model version. No prediction table yet
+
+**Phase 4, built 2026-12-20, not yet tried with a real LLM**
+- agent-service on Spring Boot 4.2.1 and Spring AI 2.1.1 (ingestion stays on 3.5). Packages: launch (tools, queries, model client), llm (TrackedChatModel: cache, daily budget, retry, breaker, llm_call row), chat (ChatService, GroundingCheck, SSE), knowledge (local embeddings, doc_chunk), forecast (discussion to JSON)
+- Migration V6 is in ingestion-service, which owns every migration. Agent tests run those files
+- Default LLM claude-haiku-5-5, same price as gpt-6-luna. Off until LLM_ENABLED=true and LLM_API_KEY are set in .env. Spending cap $0.25 a day
+- MCP at /mcp with the same six tools, works without a key. Listens on localhost only
+- The grounding check reads digits only, and small numbers can match by chance. Measure it in Phase 5
+- psycopg is blocked by Windows app control on the owner's PC, so dataset/load.py uses pg8000
+- Agent is not in docker-compose.prod.yml, the AWS box has 2 GB and shuts down Dec 31
 
 ## Decisions and findings to remember
 
