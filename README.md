@@ -147,7 +147,7 @@ cd scripts && pytest
 cd evals && pytest
 ```
 
-CI runs all of them and builds the web page on every push. The paid eval run is a separate workflow started by hand.
+CI runs all of them and builds the web page on every push. The paid eval run is a separate GitHub workflow, Evals, started by hand. It needs the repository secret `LLM_API_KEY` and uploads the report as an artifact.
 
 ## Layout
 

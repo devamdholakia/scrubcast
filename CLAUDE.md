@@ -88,7 +88,7 @@ Last updated 2026-12-06.
 - Agent: FIXED_TIME freezes the clock, LLM_CACHE=false turns the answer cache off, getLaunchHistory returns attempts and takes a mission name, GroundingCheck skips "Falcon 9" and "Block 5"
 - Two paid runs on 2026-12-22 ($0.060 and $0.055), results in evals/results and docs/RESULTS.md. Run 2: tool selection 100%, factual 100%, refusals 91.7%, ungrounded 3.6% before and 0% after. One run per version, answers vary between runs
 - Grading patterns were widened twice after reading answers (Globalstar, Starship). Say so whenever the numbers are quoted
-- LLM_API_KEY is in the owner's .env. CI job .github/workflows/evals.yml needs the repo secret LLM_API_KEY
+- LLM_API_KEY is in the owner's .env and is a repo secret since 2026-12-22. The Evals workflow ran on GitHub that day with 2 questions: both answered and passed, $0.0018, 2 min 10 s. The artifact also holds the committed reports, read the newest file
 
 **Phase 4, built 2026-12-20, first real LLM answers in the Phase 5 eval runs**
 - agent-service on Spring Boot 4.2.1 and Spring AI 2.1.1 (ingestion stays on 3.5). Packages: launch (tools, queries, model client), llm (TrackedChatModel: cache, daily budget, retry, breaker, llm_call row), chat (ChatService, GroundingCheck, SSE), knowledge (local embeddings, doc_chunk), forecast (discussion to JSON)
