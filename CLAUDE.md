@@ -68,6 +68,10 @@ Last updated 2026-12-06.
 - Say "recalibrates the official forecast", never "beats the forecasters"
 - app: POST /predict (rocket, pov_pct, backup_pov_pct), GET /model/info. Each prediction is logged with its model version. No prediction table yet
 
+**Phase 7, drafted 2026-12-22**
+- README rewritten for visitors: pitch, results table, diagram, how to run, MCP, evals, tests. docs/RESUME.md has the bullets with a source under each
+- Still to fill in: final uptime and launches tracked (remeasure Dec 31), alert latency and the demo GIF (first real Florida launch), the real AWS bill (never quote the $8 estimate)
+
 **Phase 6, built 2026-12-22, waiting for a real Florida launch**
 - agent alert package: AlertJob (every minute: new official PoV, scrub, our chance moving 15+ points), AlertWriter (numbers from data, LLM adds 1 or 2 sentences, dropped if it adds a number), DiscordSender. Migration V7 launch_alert holds every alert with event_at and sent_at, so alert latency = sent_at - event_at. First odds value per launch is a BASELINE row, not an alert
 - /api/launches and /api/alerts in LaunchController. web/: Vite 8 + React 19, launches with both chances, alerts, chat over SSE. nginx in Docker forwards /api and /chat

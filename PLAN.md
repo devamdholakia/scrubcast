@@ -252,9 +252,9 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 7: Results and write-up (January)
 
-- [ ] `docs/RESULTS.md`: dataset size, Brier score vs official forecast, calibration plot, eval numbers, ingestion uptime, alert latency
-- [ ] README: pitch, architecture, results table, how to run, MCP setup
-- [ ] Fill in resume bullet numbers from real results only
+- [ ] `docs/RESULTS.md`: dataset size, Brier score vs official forecast, calibration plot, eval numbers, ingestion uptime, alert latency. Draft 2026-12-22: all in except the final uptime (Dec 31) and alert latency (first real launch)
+- [x] README: pitch, architecture, results table, how to run, MCP setup (2026-12-22, the demo GIF comes with Phase 6)
+- [ ] Fill in resume bullet numbers from real results only. Draft in docs/RESUME.md, two numbers PENDING
 
 ## Phase 8 (stretch, after Phase 7): expand the model to all US sites
 

@@ -8,6 +8,7 @@ Last measured 2026-12-19 17:25 UTC on the AWS box (i-0084a16a2575e9e28), about 4
 
 | Metric | Value | How it was measured |
 |---|---|---|
+| Florida dataset | 459 usable attempts from 2022 to 2026, 27 weather scrubs (5.9%), 349 with an official forecast | `python -m dataset.report`, see [DATA_REPORT.md](DATA_REPORT.md). Built from the Launch Library 2 history with reviewed scrub reasons. The US-wide part covers 688 launches at 7 sites |
 | Launches tracked | 16 (3 at Florida pads, 13 at other US sites) | `SELECT count(*) FROM launch` on the box. Every US launch with a NET within 30 days, polled from LL2 since 2026-12-17 21:02 UTC. Tracked means seen by the poller, not flown |
 | Launch snapshots | 27 | `SELECT count(*) FROM launch_snapshot`. A snapshot is only written when something about a launch changes |
 | Forecast PDFs archived | 2 | `SELECT count(*) FROM weather_forecast` on the box. Falcon 9 KF-4 L-2 and L-1, downloaded by hand and imported with `scripts/import_forecasts.py` |
