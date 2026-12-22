@@ -52,7 +52,7 @@ Last updated 2026-12-06.
 **Phase 1 still open**
 - Done 2026-12-20: ran unattended from Dec 17 through KF-4, ingestion container up 2 days before the deploy
 - Parser tests on 5+ real PDFs (2 so far: KF-4 L-2 and L-1). Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest
-- Owner: create a Discord webhook and add DISCORD_WEBHOOK_URL to /opt/scrubcast/.env on the box, then rerun deploy.sh
+- Done 2026-12-22: Discord webhook on the box, ops alerts go to the owner's channel
 - Remeasure docs/RESULTS.md at the end of the AWS window
 
 **Phase 2, done 2026-12-19**
@@ -75,7 +75,7 @@ Last updated 2026-12-06.
 - scripts/import_forecasts.py --local imports PDFs into LocalStack, for after the AWS shutdown
 - Tried 2026-12-22 on frozen Dec 18 data: one alert for the first KF-4 forecast, none for the unchanged L-1. Full Docker stack: page, API and a real chat answer through nginx (8.7 s, grounded)
 - Done when: a real Florida launch goes through it with the stack running on the PC: forecast imported, prediction updated, alert sent, chat right. Then measure alert latency and record the demo GIF
-- DISCORD_WEBHOOK_URL is in the owner's local .env since 2026-12-22, a test message arrived (HTTP 204). Not on the AWS box
+- DISCORD_WEBHOOK_URL is in the owner's local .env since 2026-12-22, a test message arrived (HTTP 204). Also on the AWS box since the same day (added to /opt/scrubcast/.env through SSM, ingestion recreated, test HTTP 204). The URL is in the SSM Run Command history for 30 days
 - Next Florida launches as of 2026-12-22: Globalstar and USSF-31 (no day set, placeholder Dec 31), Starliner-1 Jan 19
 
 **Phase 5, done 2026-12-22, reviewed**
