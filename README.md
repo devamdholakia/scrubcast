@@ -4,6 +4,27 @@ Scrubcast predicts whether a rocket launch from Cape Canaveral or Kennedy Space 
 
 See [PLAN.md](PLAN.md) for the full plan and phases.
 
+## How it fits together
+
+```mermaid
+flowchart LR
+    LL2[Launch Library 2] -->|poll, 5 to 60 min| ING
+    OM[Open-Meteo] -->|hourly| ING
+    PDF[45th WS forecast PDFs, downloaded by hand] -->|scripts/import_forecasts.py| S3[(S3 raw archive)]
+    S3 --> SQS[[SQS queues]]
+    ING[ingestion-service<br>Spring Boot] --> SQS
+    SQS --> ING
+    ING -->|snapshots, forecasts, scrubs| PG[(Postgres + pgvector)]
+    PG --> AGENT[agent-service<br>Spring AI]
+    MODEL[model-service<br>FastAPI, scrub model] --> AGENT
+    LLM[Claude Haiku 5.5] <--> AGENT
+    AGENT -->|alerts| DISCORD[Discord]
+    AGENT -->|/api, /chat| WEB[web page]
+    AGENT -->|/mcp| MCP[Claude Desktop or Claude Code]
+```
+
+The ingestion service owns the archive and every database migration. The agent reads the same database, asks the model service for scrub chances, and only lets the LLM write words around numbers that came from its tools.
+
 ## Layout
 
 | Folder | What it is |
@@ -11,7 +32,7 @@ See [PLAN.md](PLAN.md) for the full plan and phases.
 | `ingestion-service/` | Spring Boot: pollers, PDF parsing, queue consumers |
 | `agent-service/` | Spring Boot: Spring AI agent, RAG, MCP server, alerts |
 | `model-service/` | FastAPI: features, training, `/predict` |
-| `web/` | Vite + React single page |
+| `web/` | Vite + React page: launches, both chances, alerts, chat |
 | `evals/` | 55 eval questions on frozen data and the runner, see [evals/README.md](evals/README.md) |
 | `infra/` | docker-compose and LocalStack init |
 | `docs/` | Sources, data model, results |
@@ -47,6 +68,22 @@ Requirements: Docker, Java 21, Python 3.12.
    pip install -r requirements-dev.txt
    uvicorn app.main:app --port 8000                    # http://localhost:8000/health
    ```
+
+### Everything in Docker
+
+The services and the web page also run as containers next to the databases, on this PC only:
+
+```sh
+docker compose --env-file .env -f infra/docker-compose.yml --profile app build
+bash infra/seed-embeddings.sh   # once, puts the search model into the agent's volume
+docker compose --env-file .env -f infra/docker-compose.yml --profile app up -d
+```
+
+The page is at http://localhost:8080. It lists the Florida launches of the next 14 days with the official chance next to ours, recent alerts and a chat box. Without `LLM_ENABLED=true` and a key in `.env`, chat answers with a plain summary and alerts go out without an explanation. Stop the services with `docker compose --env-file .env -f infra/docker-compose.yml --profile app stop`.
+
+## Alerts
+
+Once a minute the agent looks for three things on upcoming launches: a new official forecast whose violation chance differs from the last one, a scrub, and our weather scrub chance moving 15 points or more. Each becomes one Discord message, never repeated, with the numbers taken straight from the data and one or two sentences from the LLM under them. An explanation with a number that isn't in the data is dropped. Set `DISCORD_WEBHOOK_URL` in `.env` to send them, without it they only go to the log. Every alert is kept in `launch_alert` with when the event became known and when it was sent.
 
 ## Asking the agent
 

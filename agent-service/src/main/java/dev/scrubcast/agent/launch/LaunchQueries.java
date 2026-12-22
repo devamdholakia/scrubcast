@@ -33,7 +33,7 @@ public class LaunchQueries {
             OffsetDateTime windowEnd, Integer probability, String weatherConcerns, OffsetDateTime polledAt,
             String site, String mission) {
 
-        boolean inFlorida() {
+        public boolean inFlorida() {
             return locationId != null && (locationId == 12 || locationId == 27);
         }
     }

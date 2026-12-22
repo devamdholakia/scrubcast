@@ -1,0 +1,11 @@
+build
+.gradle
+bin
+node_modules
+dist
+.venv
+__pycache__
+.pytest_cache
+tests
+dataset
+training

@@ -1,14 +1,14 @@
-# Build the boot jar with the JDK, then run it on a smaller JRE image
-FROM eclipse-temurin:21-jdk AS build
+# Build the boot jar, then run it on a smaller JRE image. The Gradle image matches the wrapper version
+# and skips the wrapper's download, which Docker Desktop on the owner's PC could not fetch from GitHub
+FROM gradle:9.8.2-jdk21 AS build
 WORKDIR /src
 
 # Dependencies first so code changes don't re-download them
-COPY gradlew settings.gradle.kts build.gradle.kts ./
-COPY gradle gradle
-RUN chmod +x gradlew && ./gradlew --no-daemon --quiet dependencies > /dev/null
+COPY settings.gradle.kts build.gradle.kts ./
+RUN gradle --no-daemon --quiet dependencies > /dev/null
 
 COPY src src
-RUN ./gradlew --no-daemon bootJar && cp build/libs/*-SNAPSHOT.jar app.jar
+RUN gradle --no-daemon bootJar && cp build/libs/*-SNAPSHOT.jar app.jar
 
 FROM eclipse-temurin:21-jre
 RUN useradd --system --no-create-home scrubcast

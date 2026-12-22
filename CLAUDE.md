@@ -68,9 +68,18 @@ Last updated 2026-12-06.
 - Say "recalibrates the official forecast", never "beats the forecasters"
 - app: POST /predict (rocket, pov_pct, backup_pov_pct), GET /model/info. Each prediction is logged with its model version. No prediction table yet
 
-**Phase 5, done 2026-12-22, waiting for the owner's review**
+**Phase 6, built 2026-12-22, waiting for a real Florida launch**
+- agent alert package: AlertJob (every minute: new official PoV, scrub, our chance moving 15+ points), AlertWriter (numbers from data, LLM adds 1 or 2 sentences, dropped if it adds a number), DiscordSender. Migration V7 launch_alert holds every alert with event_at and sent_at, so alert latency = sent_at - event_at. First odds value per launch is a BASELINE row, not an alert
+- /api/launches and /api/alerts in LaunchController. web/: Vite 8 + React 19, launches with both chances, alerts, chat over SSE. nginx in Docker forwards /api and /chat
+- infra/docker-compose.yml --profile app runs ingestion, model, agent and web on the PC. Dockerfiles use the gradle:9.8.2-jdk21 image because GitHub's file servers (wrapper and model downloads) failed from the owner's network on 2026-12-22. infra/seed-embeddings.sh puts the search model into the agent volume once
+- scripts/import_forecasts.py --local imports PDFs into LocalStack, for after the AWS shutdown
+- Tried 2026-12-22 on frozen Dec 18 data: one alert for the first KF-4 forecast, none for the unchanged L-1. Full Docker stack: page, API and a real chat answer through nginx (8.7 s, grounded)
+- Done when: a real Florida launch goes through it with the stack running on the PC: forecast imported, prediction updated, alert sent, chat right. Needs DISCORD_WEBHOOK_URL. Then measure alert latency and record the demo GIF
+- Next Florida launches as of 2026-12-22: Globalstar and USSF-31 (no day set, placeholder Dec 31), Starliner-1 Jan 19
+
+**Phase 5, done 2026-12-22, reviewed**
 - evals/: questions.yaml (55: 23 factual, 9 comparison, 11 reasoning, 12 trick), run.py, scoring.py, services.py, build_snapshot.sh. One run gives the grounding rate before (first draft) and after (final answer)
-- Snapshot evals/snapshot/scrubcast-20261218T20Z.dump: AWS backup of Dec 20 cut back to 2026-12-18T20:00Z (night before LF-04), plus the 543 attempts and search passages. Expected facts belong to it
+- Snapshot evals/snapshot/scrubcast-20261218T20Z.dump: AWS backup of Dec 20 cut back to 2026-12-18T20:00Z (night before LF-04), plus the 542 attempts before then and search passages. Expected facts belong to it
 - Agent: FIXED_TIME freezes the clock, LLM_CACHE=false turns the answer cache off, getLaunchHistory returns attempts and takes a mission name, GroundingCheck skips "Falcon 9" and "Block 5"
 - Two paid runs on 2026-12-22 ($0.060 and $0.055), results in evals/results and docs/RESULTS.md. Run 2: tool selection 100%, factual 100%, refusals 91.7%, ungrounded 3.6% before and 0% after. One run per version, answers vary between runs
 - Grading patterns were widened twice after reading answers (Globalstar, Starship). Say so whenever the numbers are quoted

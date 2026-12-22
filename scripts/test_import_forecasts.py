@@ -111,3 +111,18 @@ def test_head_object_other_errors_stop_the_import():
     aws = imp.Aws(run=lambda args: subprocess.CompletedProcess(args, 254, "", "An error occurred (403) Forbidden"))
     with pytest.raises(RuntimeError):
         aws.object_exists("b", "k")
+
+
+def test_local_settings_point_at_localstack(tmp_path, monkeypatch):
+    monkeypatch.setenv("AWS_PROFILE", "scrubcast")
+    env_file = tmp_path / ".env"
+    env_file.write_text("# LocalStack\nAWS_REGION=us-east-1\nAWS_ACCESS_KEY_ID=test\nAWS_SECRET_ACCESS_KEY=test\n"
+                        "AWS_ENDPOINT_URL=http://localhost:4566\nS3_RAW_BUCKET=scrubcast-raw-local\n")
+
+    env, bucket = imp.local_settings(env_file)
+
+    assert bucket == "scrubcast-raw-local"
+    assert env["AWS_ENDPOINT_URL"] == "http://localhost:4566"
+    # A profile would send the import to the real account instead
+    assert "AWS_PROFILE" not in env
+

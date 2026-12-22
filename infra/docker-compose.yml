@@ -1,5 +1,7 @@
 # Local dependencies for all services
-# Run from the repo root: docker compose -f infra/docker-compose.yml up -d
+# Run from the repo root: docker compose --env-file .env -f infra/docker-compose.yml up -d
+# Everything, with the services and the web page on http://localhost:8080:
+#   docker compose --env-file .env -f infra/docker-compose.yml --profile app up -d --build
 
 name: scrubcast
 
@@ -50,6 +52,97 @@ services:
       timeout: 3s
       retries: 30
 
+  # The services themselves, only with --profile app
+
+  ingestion:
+    profiles: [app]
+    build: ../ingestion-service
+    image: scrubcast/ingestion-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-scrubcast}
+      POSTGRES_USER: ${POSTGRES_USER:-scrubcast}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scrubcast}
+      REDIS_HOST: redis
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      S3_RAW_BUCKET: ${S3_RAW_BUCKET:-scrubcast-raw}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      TZ: UTC
+      JAVA_TOOL_OPTIONS: -Xmx512m -Duser.timezone=UTC
+    ports:
+      - "127.0.0.1:${INGESTION_PORT:-8081}:8081"
+    # The agent needs the tables this service's migrations create
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "localhost:8081/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+
+  model:
+    profiles: [app]
+    build: ../model-service
+    image: scrubcast/model-service
+    ports:
+      - "127.0.0.1:${MODEL_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  agent:
+    profiles: [app]
+    build: ../agent-service
+    image: scrubcast/agent-service
+    depends_on:
+      ingestion:
+        condition: service_healthy
+      model:
+        condition: service_started
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-scrubcast}
+      POSTGRES_USER: ${POSTGRES_USER:-scrubcast}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scrubcast}
+      MODEL_SERVICE_URL: http://model:8000
+      # Inside the container, the port below keeps it on this PC
+      AGENT_BIND: 0.0.0.0
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-0.25}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      # Put there once by infra/seed-embeddings.sh
+      SPRING_AI_EMBEDDING_TRANSFORMER_ONNX_MODELURI: file:/cache/model/model.onnx
+      SPRING_AI_EMBEDDING_TRANSFORMER_TOKENIZER_URI: file:/cache/model/tokenizer.json
+      DJL_CACHE_DIR: /cache/djl
+      TZ: UTC
+      JAVA_TOOL_OPTIONS: -Xmx768m -Duser.timezone=UTC
+    volumes:
+      - agent-cache:/cache
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8082}:8082"
+    restart: unless-stopped
+
+  web:
+    profiles: [app]
+    build: ../web
+    image: scrubcast/web
+    depends_on:
+      - agent
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   redis-data:
+  agent-cache:

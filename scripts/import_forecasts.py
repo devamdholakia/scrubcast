@@ -5,6 +5,7 @@ Uses the AWS CLI, so `aws login` first. No Python packages needed.
 
     python scripts/import_forecasts.py            # reads ~/Downloads
     python scripts/import_forecasts.py --dry-run  # shows what it would do
+    python scripts/import_forecasts.py --local    # into LocalStack on this PC, no AWS login
 
 Each PDF goes to s3://<bucket>/raw/forecasts/<sha256>.pdf. A PDF already there is skipped,
 so running it again is safe. After an upload it sends a message on forecast-pdfs, and the
@@ -14,6 +15,7 @@ server records the PDF in weather_forecast.
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -42,8 +44,21 @@ def s3_key(sha256):
     return f"raw/forecasts/{sha256}.pdf"
 
 
-def run_cli(args):
-    return subprocess.run(["aws", *args], capture_output=True, text=True)
+def run_cli(args, env=None):
+    return subprocess.run(["aws", *args], capture_output=True, text=True, env=env)
+
+
+def local_settings(env_file):
+    """LocalStack endpoint, test keys and bucket from the repo's .env"""
+    values = {}
+    for line in Path(env_file).read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            key, value = line.split("=", 1)
+            values[key.strip()] = value.strip()
+    env = {k: v for k, v in os.environ.items() if k != "AWS_PROFILE"}
+    for key in ("AWS_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION"):
+        env[key] = values[key]
+    return env, values["S3_RAW_BUCKET"]
 
 
 class Aws:
@@ -117,8 +132,13 @@ def main(argv=None, aws=None):
     parser.add_argument("--bucket", help="default scrubcast-raw-<account id>")
     parser.add_argument("--queue", default="forecast-pdfs")
     parser.add_argument("--dry-run", action="store_true", help="check S3 but upload and send nothing")
+    parser.add_argument("--local", action="store_true", help="use LocalStack from .env instead of AWS")
     args = parser.parse_args(argv)
 
+    if args.local and aws is None:
+        env, bucket = local_settings(Path(__file__).resolve().parent.parent / ".env")
+        aws = Aws(run=lambda cli_args: run_cli(cli_args, env))
+        args.bucket = args.bucket or bucket
     aws = aws or Aws()
     pdfs = find_pdfs(args.dir)
     if not pdfs:

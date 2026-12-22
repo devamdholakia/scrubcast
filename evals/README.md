@@ -35,7 +35,7 @@ The grounding check only compares digits. A wrong number that happens to appear 
 
 ## The snapshot
 
-`snapshot/scrubcast-20261218T20Z.dump` is the AWS archive cut back to Friday Dec 18 2026, 3 PM at the Cape: the evening before the Amazon Leo LF-04 launch, with its L-2 and L-1 forecasts already out. It holds the launch schedule as known then, the two forecasts, the 543 past attempts from the Phase 2 dataset and the search passages. To build a new one from a nightly backup:
+`snapshot/scrubcast-20261218T20Z.dump` is the AWS archive cut back to Friday Dec 18 2026, 3 PM at the Cape: the evening before the Amazon Leo LF-04 launch, with its L-2 and L-1 forecasts already out. It holds the launch schedule as known then, the two forecasts, the 542 past attempts from the Phase 2 dataset that happened before then and the search passages. To build a new one from a nightly backup:
 
 ```sh
 bash evals/build_snapshot.sh scrubcast-2026-12-20T080042Z.sql.gz 2026-12-18T20:00:00Z

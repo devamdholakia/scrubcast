@@ -20,6 +20,10 @@ for file in ingestion-service/src/main/resources/db/migration/V*__*.sql; do
   if [ "$version" -gt "$have" ]; then
     echo "Applying $(basename "$file")"
     psql -d scrubcast_build < "$file"
+    # Recorded like Flyway would, so the eval runner knows which migrations the snapshot has
+    psql -d scrubcast_build -c "INSERT INTO flyway_schema_history (installed_rank, version, description, type, script,
+      installed_by, execution_time, success) SELECT max(installed_rank) + 1, '$version', 'applied by build_snapshot.sh',
+      'SQL', '$(basename "$file")', 'evals', 0, true FROM flyway_schema_history"
   fi
 done
 

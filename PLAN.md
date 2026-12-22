@@ -242,9 +242,11 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 
 ## Phase 6: Alerts and web page (January)
 
-- [ ] AlertService: when a launch's p_launch_today changes by 15+ points, the official PoV changes, or a scrub is detected, send a Discord webhook message with a short agent-written explanation. Dedupe so the same alert isn't sent twice
-- [ ] `web/`: one minimal page with upcoming launches, our odds next to the official PoV, and a chat box
-- [ ] Deploy all services to the same instance with docker-compose (Terraform changes go through the cost approval step). README has a demo GIF and architecture diagram
+- [x] AlertService: when a launch's p_launch_today changes by 15+ points, the official PoV changes, or a scrub is detected, send a Discord webhook message with a short agent-written explanation. Dedupe so the same alert isn't sent twice
+- [x] `web/`: one minimal page with upcoming launches, our odds next to the official PoV, and a chat box
+- [x] All services in one docker-compose (`--profile app` in infra/docker-compose.yml). On the owner's PC instead of the instance: AWS stops on Dec 31 and the 2 GB box can't hold the agent (owner decision 2026-12-16)
+- [x] README architecture diagram
+- [ ] README demo GIF, recorded during the real launch below
 
 **Done when:** a real launch goes through the full flow: forecast published, prediction updated, alert sent, chat answers correctly.
 

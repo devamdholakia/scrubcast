@@ -30,7 +30,7 @@ class ForecastParseIT extends IntegrationTest {
 
     @BeforeEach
     void reset() {
-        jdbc.sql("TRUNCATE scrub_event, forecast_insight, weather_forecast, launch_snapshot, launch").update();
+        jdbc.sql("TRUNCATE launch_alert, scrub_event, forecast_insight, weather_forecast, launch_snapshot, launch").update();
         redis.delete(redis.keys("scrubcast:*"));
         DISCORD.respond(204, "");
         launchAtCape(KF4, "Falcon 9 Block 5 | Amazon Leo (LF-04)", Instant.parse("2026-12-19T08:53:00Z"));

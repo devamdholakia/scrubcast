@@ -98,6 +98,13 @@ scrubcast:
     cache: ${LLM_CACHE:true}
   model-service:
     base-url: ${MODEL_SERVICE_URL:http://localhost:8000}
+  alerts:
+    # Optional, alerts only go to the log without it
+    discord-webhook-url: ${DISCORD_WEBHOOK_URL:}
+    # Points our weather scrub chance has to move before it is news
+    odds-points: 15
+    look-ahead-days: 7
   jobs:
+    alerts: 1m
     forecast-insight: 5m
     knowledge-index: 1h
