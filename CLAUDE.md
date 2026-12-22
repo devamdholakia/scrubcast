@@ -74,7 +74,8 @@ Last updated 2026-12-06.
 - infra/docker-compose.yml --profile app runs ingestion, model, agent and web on the PC. Dockerfiles use the gradle:9.8.2-jdk21 image because GitHub's file servers (wrapper and model downloads) failed from the owner's network on 2026-12-22. infra/seed-embeddings.sh puts the search model into the agent volume once
 - scripts/import_forecasts.py --local imports PDFs into LocalStack, for after the AWS shutdown
 - Tried 2026-12-22 on frozen Dec 18 data: one alert for the first KF-4 forecast, none for the unchanged L-1. Full Docker stack: page, API and a real chat answer through nginx (8.7 s, grounded)
-- Done when: a real Florida launch goes through it with the stack running on the PC: forecast imported, prediction updated, alert sent, chat right. Needs DISCORD_WEBHOOK_URL. Then measure alert latency and record the demo GIF
+- Done when: a real Florida launch goes through it with the stack running on the PC: forecast imported, prediction updated, alert sent, chat right. Then measure alert latency and record the demo GIF
+- DISCORD_WEBHOOK_URL is in the owner's local .env since 2026-12-22, a test message arrived (HTTP 204). Not on the AWS box
 - Next Florida launches as of 2026-12-22: Globalstar and USSF-31 (no day set, placeholder Dec 31), Starliner-1 Jan 19
 
 **Phase 5, done 2026-12-22, reviewed**
