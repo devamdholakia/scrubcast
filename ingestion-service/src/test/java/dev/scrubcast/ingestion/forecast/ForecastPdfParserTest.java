@@ -70,6 +70,71 @@ class ForecastPdfParserTest {
         assertThat(f.delayDay().liftoffWindMaxMph()).isEqualTo(20);
     }
 
+    // 2022 layout from patrick.spaceforce.mil, downloaded by hand. Values checked by eye against the PDF on 2026-12-22
+    @Test
+    void crew5From2022() throws IOException {
+        var f = parse("Falcon 9 NASA Crew-5 L-1 Forecast - 5 Oct Launch.pdf");
+
+        assertThat(f.mission()).isEqualTo("Falcon 9 NASA Crew-5");
+        assertThat(f.issuedAt()).isEqualTo(Instant.parse("2022-10-04T12:30:00Z"));
+        assertThat(f.validStart()).isEqualTo(Instant.parse("2022-10-05T15:55:00Z"));
+        assertThat(f.validEnd()).isEqualTo(Instant.parse("2022-10-05T16:05:00Z"));
+        assertThat(f.discussion()).startsWith("Seasonably cool, dry air").endsWith("the same as the primary day.");
+        assertThat(f.nextForecast()).isEqualTo("As required");
+
+        // "<10%" is kept as the bound and the forecast is PARTIAL, so it is never read as exactly 10
+        var day = f.launchDay();
+        assertThat(day.pov()).isEqualTo(10);
+        assertThat(day.concerns()).containsExactly("Cumulus Cloud Rule", "Flight Through Precipitation");
+        assertThat(day.weatherVisibility()).isEqualTo("None / 7 miles");
+        assertThat(day.tempF()).isEqualTo(76);
+        assertThat(day.humidityPct()).isEqualTo(60);
+        assertThat(day.liftoffWindDir()).isEqualTo(30);
+        assertThat(day.liftoffWindMinMph()).isEqualTo(10);
+        assertThat(day.liftoffWindMaxMph()).isEqualTo(15);
+        assertThat(day.clouds()).containsExactly(new CloudLayer("Cumulus", "Few", 3000, 6000));
+        assertThat(day.boosterRecovery()).isEqualTo("Low");
+
+        // The 24 hour delay, not the 48 hour one after it
+        var delay = f.delayDay();
+        assertThat(delay.liftoffWindDir()).isEqualTo(10);
+        assertThat(delay.humidityPct()).isEqualTo(55);
+        assertThat(delay.liftoffWindMaxMph()).isEqualTo(12);
+
+        assertThat(f.status()).isEqualTo(Status.PARTIAL);
+        assertThat(f.missing()).containsExactlyInAnyOrder("backup window",
+                "launch day PoV exact value (forecast says below 10%)", "24h delay PoV exact value (forecast says below 10%)");
+    }
+
+    // SLS: winds in knots at 132 ft, no booster to recover, and a 72 hour delay instead of 24
+    @Test
+    void artemis1From2022() throws IOException {
+        var f = parse("SLS Artemis I L-1 Forecast - 16 Nov Launch.pdf");
+
+        assertThat(f.mission()).isEqualTo("Space Launch System - Artemis I");
+        assertThat(f.issuedAt()).isEqualTo(Instant.parse("2022-11-15T13:30:00Z"));
+        assertThat(f.validStart()).isEqualTo(Instant.parse("2022-11-16T06:04:00Z"));
+        assertThat(f.validEnd()).isEqualTo(Instant.parse("2022-11-16T08:04:00Z"));
+
+        var day = f.launchDay();
+        assertThat(day.pov()).isEqualTo(10);
+        assertThat(day.concerns()).containsExactly("Cumulus Cloud Rule");
+        assertThat(day.weatherVisibility()).isEqualTo("None / 7 mi.");
+        assertThat(day.tempF()).isEqualTo(70);
+        assertThat(day.liftoffWindDir()).isEqualTo(200);
+        // 8 to 12 knots
+        assertThat(day.liftoffWindMinMph()).isEqualTo(9);
+        assertThat(day.liftoffWindMaxMph()).isEqualTo(14);
+        assertThat(day.clouds()).containsExactly(
+                new CloudLayer("Cumulus", "Scattered", 2000, 4500), new CloudLayer("Cirrus", "Scattered", 12000, 15000));
+        assertThat(day.solarActivity()).isEqualTo("Low");
+
+        // The 40% belongs to a 72 hour delay, so it must not land in the 24 hour column
+        assertThat(f.delayDay()).isNull();
+        assertThat(f.status()).isEqualTo(Status.PARTIAL);
+        assertThat(f.missing()).containsExactlyInAnyOrder("backup window", "launch day booster recovery", "24h delay section");
+    }
+
     @Test
     void missingSecondaryFieldsGivePartial() {
         var f = parser.parseText("""

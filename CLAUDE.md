@@ -51,7 +51,7 @@ Last updated 2026-12-06.
 
 **Phase 1 still open**
 - Done 2026-12-20: ran unattended from Dec 17 through KF-4, ingestion container up 2 days before the deploy
-- Parser tests on 5+ real PDFs (2 so far: KF-4 L-2 and L-1). Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest
+- Parser tests on 5+ real PDFs (4 so far: KF-4 L-2 and L-1 from 2026, Crew-5 and Artemis I from 2022, downloaded by hand from patrick.spaceforce.mil, which blocks bots with Akamai 403). The parser reads both layouts, see docs/SOURCES.md. Add each new download to ingestion-service/src/test/resources/forecasts and ForecastPdfParserTest. Keep old PDFs in Downloads/old-forecasts, never Downloads itself, or import_forecasts.py archives them
 - Done 2026-12-22: Discord webhook on the box, ops alerts go to the owner's channel
 - Remeasure docs/RESULTS.md at the end of the AWS window
 

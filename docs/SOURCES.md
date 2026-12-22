@@ -169,4 +169,17 @@ Checked with real requests for the Cape point, 2022-01-01 to 2026-12-18. No key 
 ### Launch weather rules
 
 - NASA fact sheet FS-2020-05-568-KSC, Falcon 9 Crew Dragon Launch Weather Criteria: https://www.nasa.gov/wp-content/uploads/2021/07/falcon9_crewdragon_launch_weather_criteria_fact_sheet.pdf (HTTP 200, one page). Rewritten in `agent-service/src/main/resources/knowledge/launch-weather-rules.md`
-- A web search also listed older 45th WS forecast PDFs on `www.patrick.spaceforce.mil/Portals/14/`. Not opened or downloaded, the owner has to decide
+- A web search also listed older 45th WS forecast PDFs on `www.patrick.spaceforce.mil/Portals/14/`. On 2026-12-22, with the owner's OK, one identified request for its robots.txt got HTTP 403 "Access Denied" from Akamai. Same decision as for the 45th WS site: no automated downloads. The owner downloaded two PDFs by hand (Crew-5 and Artemis I, 2022). Two Starlink ones (6-55, 6-58, May 2023) did not download
+
+### Older forecast PDF layout (2022, checked 2026-12-22)
+
+Two PDFs from patrick.spaceforce.mil, read by eye and through PDFBox: Falcon 9 NASA Crew-5 L-1 (Oct 2022) and SLS Artemis I L-1 (Nov 2022). Same one page "Launch Mission Execution Forecast", with these differences from 2026:
+
+- Dates are written `4 Oct 2022`, not `17-Dec-26`
+- Only one valid window, no backup window line
+- PoV can be a bound, `<10%`. The parser stores 10 and marks the forecast PARTIAL with "PoV exact value", so a bound is never read as a value
+- Delay sections can be 24 and 48 hours (Crew-5) or only 72 hours (Artemis I). PDFBox puts the sideways labels at the end of the text (`Notes 48-Hour Delay 24-Hour Delay Launch Day`), so the parser ranks the delay labels by hours to find the 24 hour section. A 72 hour delay is not stored as the next day chance
+- Crew-5 has separate `Weather:` and `Visibility:` lines, stored joined as `None / 7 miles`
+- SLS liftoff winds are at 132 ft and in knots, stored converted to mph and rounded. SLS has no booster recovery line
+- Crew-5 lists Ascent Corridor Weather, Artemis I lists Upper-Level Winds. Neither is stored
+
