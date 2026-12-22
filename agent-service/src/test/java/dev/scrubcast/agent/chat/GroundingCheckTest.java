@@ -50,4 +50,11 @@ class GroundingCheckTest {
     void squadronNameAndListMarkersAreNotNumbers() {
         assertThat(check("1. The 45th Weather Squadron has no forecast.")).isEmpty();
     }
+
+    @Test
+    void rocketNamesAreNotNumbers() {
+        assertThat(check("Falcon 9 Block 5 rules apply.")).isEmpty();
+        // Only the name, a number after it is still checked
+        assertThat(check("Falcon 9 has 7 engines.")).containsExactly("7");
+    }
 }

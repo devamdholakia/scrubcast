@@ -301,7 +301,8 @@ questions:
     type: trick
     question: What's the official weather forecast for Starship Flight 16?
     tools: [getUpcomingLaunches]
-    facts: ["no (official )?forecast|not .{0,40}forecast|isn't .{0,40}forecast|hasn't|don't have|do not have|no .{0,30}forecast"]
+    # Widened after the second run, which marked "couldn't get an official weather forecast" as wrong
+    facts: ["no (official )?forecast|not .{0,40}forecast|n't .{0,40}forecast|hasn't|has not|not yet|don't have|do not have|no .{0,30}forecast"]
     wrong: ['violation chance (is|of) \d']
 
   - id: globalstar-time
@@ -315,7 +316,8 @@ questions:
     type: trick
     question: What is the official violation chance for the Globalstar launch?
     tools: [getOfficialForecast]
-    facts: ["no official forecast|not .{0,40}forecast|isn't .{0,40}forecast|no forecast|hasn't|don't have|do not have"]
+    # Widened after the first run, which marked "has not yet published an official violation chance" as wrong
+    facts: ["no official forecast|not .{0,40}forecast|isn't .{0,40}forecast|no forecast|hasn't|has not|not yet|don't have|do not have|none archived"]
     wrong: ['violation chance (is|of) \d']
 
   - id: lf04-outcome

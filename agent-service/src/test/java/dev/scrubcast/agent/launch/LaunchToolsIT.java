@@ -109,7 +109,7 @@ class LaunchToolsIT extends IntegrationTest {
         attempt("2026-01-04", "Space Launch Complex 40", "Falcon 9", "slip", "launch_weather");
         attempt("2026-01-05", "Launch Complex 39A", "Falcon Heavy", "scrub", "other");
 
-        var pad40 = tools.getLaunchHistory(null, "SLC-40", 2);
+        var pad40 = tools.getLaunchHistory(null, "SLC-40", null, 2);
         // Flown plus weather scrub, the unknown scrub and the delay don't count
         assertThat(pad40.attempts()).isEqualTo(2);
         assertThat(pad40.launchesFlown()).isEqualTo(1);
@@ -119,14 +119,31 @@ class LaunchToolsIT extends IntegrationTest {
         assertThat(pad40.weatherScrubPercentOfAttempts()).isEqualByComparingTo("50.0");
         assertThat(pad40.recentAttempts()).hasSize(2);
 
-        assertThat(tools.getLaunchHistory("falcon heavy", "LC-39A", null).otherScrubs()).isEqualTo(1);
-        assertThat(tools.getLaunchHistory("Atlas V", null, null).weatherScrubPercentOfAttempts()).isNull();
+        assertThat(tools.getLaunchHistory("falcon heavy", "LC-39A", null, null).otherScrubs()).isEqualTo(1);
+        assertThat(tools.getLaunchHistory("Atlas V", null, null, null).weatherScrubPercentOfAttempts()).isNull();
+    }
+
+    @Test
+    void historyFindsAMissionByItsWords() {
+        attempt("2026-11-29", "Space Launch Complex 40", "Falcon 9", "flown", "flown",
+                "Falcon 9 Block 5 | Cygnus CRS-2 NG-25 (S.S. James Lovell)");
+        attempt("2026-12-04", "Space Launch Complex 40", "Falcon 9", "flown", "flown", "Falcon 9 Block 5 | CHORUS");
+
+        var ng25 = tools.getLaunchHistory(null, null, "cygnus  NG-25", null);
+        assertThat(ng25.recentAttempts()).extracting(LaunchTools.Attempt::name).singleElement().asString().contains("NG-25");
+        assertThat(ng25.filter()).endsWith("mission cygnus  NG-25");
+        assertThat(tools.getLaunchHistory(null, null, "Cygnus NG-26", null).attempts()).isZero();
     }
 
     private void attempt(String day, String pad, String rocket, String kind, String reason) {
+        attempt(day, pad, rocket, kind, reason, "Test");
+    }
+
+    private void attempt(String day, String pad, String rocket, String kind, String reason, String name) {
         jdbc.sql("""
                 INSERT INTO launch_attempt (launch_id, at, name, site, pad, provider, rocket, kind, reason, reason_source)
-                VALUES (gen_random_uuid(), :day::timestamptz, 'Test', 'Cape', :pad, 'SpaceX', :rocket, :kind, :reason, 'test')""")
-                .param("day", day).param("pad", pad).param("rocket", rocket).param("kind", kind).param("reason", reason).update();
+                VALUES (gen_random_uuid(), :day::timestamptz, :name, 'Cape', :pad, 'SpaceX', :rocket, :kind, :reason, 'test')""")
+                .param("day", day).param("pad", pad).param("rocket", rocket).param("kind", kind).param("reason", reason)
+                .param("name", name).update();
     }
 }

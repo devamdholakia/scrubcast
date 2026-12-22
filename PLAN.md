@@ -223,7 +223,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
 - [x] **MCP server**: expose the same tools through Spring AI's MCP server so Claude Desktop can use them. Document setup in README
 - [ ] (OpenTelemetry export built and checked against a test receiver 2026-12-20. Open: try it with a real Langfuse, which asks for 16 GB of memory) **Tracing**: Langfuse self-hosted in docker-compose for LLM traces (prompts, tokens, latency, cost per agent turn and tool call). OpenTelemetry for service spans
 
-- [ ] First real LLM answers, once the owner adds an API key
+- [x] First real LLM answers: the Phase 5 eval runs on 2026-12-22
 
 **Done when:** I can ask "Will tonight's launch go, and why?" and get a grounded, cited answer, both through the API and Claude Desktop.
 
@@ -236,7 +236,7 @@ Every launch we don't archive is data we can never get back. Snapshots and raw P
   - trick questions (launch doesn't exist, question needs data we don't have)
 - [x] Runner reports: correct tool selection rate, factual accuracy, ungrounded number rate, refusal correctness, p95 latency, cost per answer
 - [x] Run in CI on demand (manual workflow), save results history in `evals/results/`
-- [ ] Record before/after numbers for the grounding check in `docs/RESULTS.md`
+- [x] Record before/after numbers for the grounding check in `docs/RESULTS.md`
 
 **Done when:** one command produces an eval report and the grounding check's impact is measured.
 

@@ -99,9 +99,13 @@ public class LaunchQueries {
              FROM launch_attempt
              WHERE (:rocket::text IS NULL OR rocket ILIKE '%' || :rocket || '%')
                AND (:pad::text IS NULL OR pad ~* ('(^|[^0-9])' || :pad || '$'))
+               -- Every word of the name, so "Cygnus NG-25" finds "Cygnus CRS-2 NG-25"
+               AND (:name::text IS NULL OR NOT EXISTS (
+                     SELECT 1 FROM regexp_split_to_table(:name, '\\s+') AS word
+                     WHERE word <> '' AND launch_attempt.name NOT ILIKE '%' || word || '%'))
             """;
 
-    public HistoryCounts historyCounts(String rocket, String pad) {
+    public HistoryCounts historyCounts(String rocket, String pad, String name) {
         return jdbc.sql("""
                 SELECT count(*) FILTER (WHERE kind = 'flown') AS flown,
                        count(*) FILTER (WHERE kind = 'scrub' AND reason = 'launch_weather') AS weather_scrubs,
@@ -109,12 +113,13 @@ public class LaunchQueries {
                        count(*) FILTER (WHERE kind = 'scrub' AND reason = 'unknown') AS unknown_scrubs,
                        count(*) FILTER (WHERE kind = 'slip') AS delays
                 """ + HISTORY_FILTER)
-                .param("rocket", rocket).param("pad", pad).query(HistoryCounts.class).single();
+                .param("rocket", rocket).param("pad", pad).param("name", name).query(HistoryCounts.class).single();
     }
 
-    public List<AttemptRow> recentAttempts(String rocket, String pad, int limit) {
+    public List<AttemptRow> recentAttempts(String rocket, String pad, String name, int limit) {
         return jdbc.sql("SELECT name, rocket, pad, at, kind, reason, pov_pct " + HISTORY_FILTER
                         + " ORDER BY at DESC LIMIT :limit")
-                .param("rocket", rocket).param("pad", pad).param("limit", limit).query(AttemptRow.class).list();
+                .param("rocket", rocket).param("pad", pad).param("name", name).param("limit", limit)
+                .query(AttemptRow.class).list();
     }
 }

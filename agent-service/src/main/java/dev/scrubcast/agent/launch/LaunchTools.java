@@ -133,19 +133,22 @@ public class LaunchTools {
         }
     }
 
-    @Tool(description = "Past Florida launch attempts since 2022 with scrub counts, for one rocket, one pad or everything. "
-            + "Call it once per pad or rocket to compare them.")
+    @Tool(description = "Past Florida launch attempts since 2022 with scrub counts, for one rocket, one pad, one mission "
+            + "or everything. Each attempt has its official violation chance. Call it once per pad or rocket to compare them.")
     public History getLaunchHistory(
             @ToolParam(required = false, description = "Rocket, such as Falcon 9 or Atlas V") String rocket,
             @ToolParam(required = false, description = "Pad, such as SLC-40 or LC-39A") String pad,
+            @ToolParam(required = false, description = "Words from the mission name, such as Cygnus NG-25 or CHORUS") String mission,
             @ToolParam(required = false, description = "How many recent attempts to list, up to 20") Integer limit) {
         var rocketFilter = blankToNull(rocket);
         var padFilter = padNumber(blankToNull(pad));
-        var c = launches.historyCounts(rocketFilter, padFilter);
+        var missionFilter = blankToNull(mission);
+        var c = launches.historyCounts(rocketFilter, padFilter, missionFilter);
         // Same definition as the model's dataset: unknown reasons and delays don't count as attempts
         int attempts = c.flown() + c.weatherScrubs() + c.otherScrubs();
-        var recent = launches.recentAttempts(rocketFilter, padFilter, limit == null ? 5 : Math.clamp(limit, 1, 20));
-        return new History((rocketFilter == null ? "all rockets" : rocketFilter) + ", " + (blankToNull(pad) == null ? "all pads" : pad),
+        var recent = launches.recentAttempts(rocketFilter, padFilter, missionFilter, limit == null ? 5 : Math.clamp(limit, 1, 20));
+        return new History((rocketFilter == null ? "all rockets" : rocketFilter) + ", " + (blankToNull(pad) == null ? "all pads" : pad)
+                + (missionFilter == null ? "" : ", mission " + missionFilter),
                 attempts, c.flown(), c.weatherScrubs(), c.otherScrubs(), c.unknownScrubs(), c.delays(),
                 attempts == 0 ? null : percent((double) c.weatherScrubs() / attempts),
                 recent.stream().map(LaunchTools::attempt).toList(),

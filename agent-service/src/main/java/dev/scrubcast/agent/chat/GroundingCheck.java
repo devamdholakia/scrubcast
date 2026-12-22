@@ -13,9 +13,10 @@ import java.util.stream.Collectors;
 public final class GroundingCheck {
 
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?");
-    // Random digits in ids and links would make almost any number look grounded
+    // Random digits in ids and links would make almost any number look grounded. Rocket names with a digit
+    // are names, not numbers: the first eval run flagged "Falcon 9" in 6 answers
     private static final Pattern NOISE = Pattern.compile(
-            "[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|https?://\\S+|(?m)^\\s*\\d+[.)]\\s|\\b45th\\b");
+            "[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|https?://\\S+|(?m)^\\s*\\d+[.)]\\s|\\b45th\\b|\\bFalcon 9\\b|\\bBlock 5\\b");
 
     private GroundingCheck() {}
 

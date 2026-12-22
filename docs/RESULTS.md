@@ -16,8 +16,8 @@ Last measured 2026-12-19 17:25 UTC on the AWS box (i-0084a16a2575e9e28), about 4
 | Scrubs detected | 0 real, 1 false | `SELECT * FROM scrub_event`. The one row was a false positive: KF-4 slipped inside its window on 2026-12-19 and launched the same morning. The rule now checks the window end |
 | Weather rows stored | 1968 | `SELECT count(*) FROM weather_obs`: 48 forecast hours for the Cape per hourly Open-Meteo poll |
 | Brier score vs 45th WS PoV | 0.042 vs 0.082 (lower is better) | Measured 2026-12-19 with `python -m training.evaluate`: 212 Florida attempts from 2024 to 2026, 11 weather scrubs, each quarter predicted from older launches only. The model recalibrates the official PoV, it does not replace it. See Weather scrub model below |
-| Ungrounded number rate before/after grounding check | Not measured yet | Phase 5 |
-| Eval tool-selection accuracy | Not measured yet | Phase 5 |
+| Ungrounded number rate before/after grounding check | 3.6% of first drafts (2 of 55), 0% of final answers | Eval run 2026-12-22 15:09 UTC, `python evals/run.py`, Claude Haiku 5.5, 55 questions on the frozen Dec 18 snapshot. An answer counts when the grounding check finds a number no tool returned. The check compares digits only, so a wrong number that matches one in a tool result passes. See Agent evals below |
+| Eval tool-selection accuracy | 100% (53 of 53), 94.3% (50 of 53) in the first run | Same run. A question passes when every tool it needs was called. 2 of the 55 questions need no tool. See Agent evals below |
 | Alert latency | Not measured yet | Phase 6 |
 
 ### Queries to remeasure
@@ -103,3 +103,32 @@ Share of attempts scrubbed for something other than weather or booster recovery 
 | Atlas V | 27 | 6 | 22.2% |
 | Falcon Heavy | 13 | 0 | 0% |
 | All Florida rockets | 459 | 29 | 6.3% |
+
+## Agent evals
+
+Measured 2026-12-22 with `python evals/run.py`: 55 questions from [evals/questions.yaml](../evals/questions.yaml), asked one at a time over `/chat` with Claude Haiku 5.5, against the AWS archive cut back to 2026-12-18 20:00 UTC (the evening before the Amazon Leo LF-04 launch). The answer cache was off. Full answers are in `evals/results/`.
+
+| Metric | Run 1 (14:59 UTC) | Run 2 (15:09 UTC) |
+|---|---|---|
+| Tool selection | 94.3% (50 of 53) | 100% (53 of 53) |
+| Factual accuracy, 43 factual, comparison and reasoning questions | 97.7% (42 of 43) | 100% (43 of 43) |
+| Refusal correctness, 12 trick questions | 75.0% (9 of 12) | 91.7% (11 of 12) |
+| Answers with an ungrounded number, first draft | 14.5% (8 of 55) | 3.6% (2 of 55) |
+| Answers with an ungrounded number, final answer | 9.1% (5 of 55) | 0% (0 of 55) |
+| Latency p50 / p95 | 6.88 s / 11.32 s | 5.72 s / 8.59 s |
+| Cost per answer | $0.00109 | $0.00099 |
+| Cost of the run | $0.060 | $0.055 |
+
+Changes between the runs, all found by reading the run 1 answers:
+
+- **The grounding check flagged rocket names.** 6 of the 8 flagged first drafts and all 5 flagged final answers were flagged only for the 9 in "Falcon 9". Read by hand, run 1 had 2 real ungrounded drafts (a counted "1" and "1969" from memory) and 0 real ones after the check. The check now skips "Falcon 9" and "Block 5"
+- **The history tool could not find a launch by name**, so "What was the official chance for Cygnus NG-25?" failed. It now takes words from the mission name
+- **One grading pattern was too strict.** A correct Globalstar answer ("has not yet published an official violation chance") was marked wrong. The pattern was widened
+
+Limits:
+
+- One run per version. LLM answers vary between runs: two questions that failed in run 1 ("Did LF-04 go up?" and the wind in km/h) passed in run 2 without a change aimed at them
+- The one run 2 trick failure (Starship Flight 16) is also a grading pattern miss: the answer correctly said no forecast was published. The pattern was widened after the run, so the 91.7% stands as measured
+- Facts are checked with regular expressions written by the same person who wrote the agent. Read the failures in the report before trusting a rate
+- The questions only cover the frozen snapshot, which has 2 forecast PDFs for one launch
+
