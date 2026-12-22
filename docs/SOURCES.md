@@ -169,7 +169,7 @@ Checked with real requests for the Cape point, 2022-01-01 to 2026-12-18. No key 
 ### Launch weather rules
 
 - NASA fact sheet FS-2020-05-568-KSC, Falcon 9 Crew Dragon Launch Weather Criteria: https://www.nasa.gov/wp-content/uploads/2021/07/falcon9_crewdragon_launch_weather_criteria_fact_sheet.pdf (HTTP 200, one page). Rewritten in `agent-service/src/main/resources/knowledge/launch-weather-rules.md`
-- A web search also listed older 45th WS forecast PDFs on `www.patrick.spaceforce.mil/Portals/14/`. On 2026-12-22, with the owner's OK, one identified request for its robots.txt got HTTP 403 "Access Denied" from Akamai. Same decision as for the 45th WS site: no automated downloads. The owner downloaded two PDFs by hand (Crew-5 and Artemis I, 2022). Two Starlink ones (6-55, 6-58, May 2023) did not download
+- A web search also listed older 45th WS forecast PDFs on `www.patrick.spaceforce.mil/Portals/14/`. On 2026-12-22, with the owner's OK, one identified request for its robots.txt got HTTP 403 "Access Denied" from Akamai. Same decision as for the 45th WS site: no automated downloads. The owner downloaded two PDFs by hand (Crew-5 and Artemis I, 2022). Two Starlink ones (6-55, 6-58, May 2024) did not download from the `?ver=` links the search gave. A copy of 45 WS files on afspc.github.io also came up in search. Not used: unclear who runs it, and it would be indirect fetching around the WAF
 
 ### Older forecast PDF layout (2022, checked 2026-12-22)
 
